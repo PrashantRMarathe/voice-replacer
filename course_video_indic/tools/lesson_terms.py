@@ -287,3 +287,7 @@ TERMS = {
         "Yamazumi": "يامازومي", "Zero Defects": "زيرو ديفكتس",
     },
 }
+
+# the 9 world languages (27 Nov 2026): tools/lesson_terms_world.py
+from lesson_terms_world import GLOSSARY, add as _add_world  # noqa: E402
+_add_world(TERMS)

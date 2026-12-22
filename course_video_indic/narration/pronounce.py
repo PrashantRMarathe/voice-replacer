@@ -31,7 +31,18 @@ PRON = {
 LATIN_OK = {"hi": {"visual"}}
 
 
+CJK = ("zh", "ja")
+# Chinese/Japanese scripts put a space after every 。，、 so each clause is one caption "word";
+# the voice gets the text without those spaces (a space can make it pause mid-phrase)
+_CJK_SPACE = re.compile(r"(?<=[　-ヿ㐀-鿿＀-￯])\s+|\s+(?=[　-ヿ㐀-鿿＀-￯])")
+
+
 def fix(text: str, lang: str) -> str:
+    if lang in CJK:
+        text = _CJK_SPACE.sub("", text)
+    if lang == "ur":  # ur-PK-UzmaNeural returns no audio for a sentence ending in Latin . or ? (28 Nov 2026)
+        text = re.sub(r"(?<!\d)\.(?!\d)", "۔", text).replace("?", "؟")
+        text = re.sub(r",(?!\d)", "،", text)
     for word, spoken in PRON.get(lang, {}).items():
         # NFC keeps the scripts' nukta as two code points (ज + ़) whichever way it was typed here
         word, spoken = unicodedata.normalize("NFC", word), unicodedata.normalize("NFC", spoken)

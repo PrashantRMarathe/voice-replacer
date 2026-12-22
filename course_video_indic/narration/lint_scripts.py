@@ -16,7 +16,9 @@ sys.path.insert(0, str(HERE))
 
 MAX_SENT_WORDS = 20
 MAX_SENT_WORDS_INDIC = 26  # Hindi etc. spell postpositions as separate words
-LATIN_LANGS = {"es", "fr", "de"}  # Latin-script translations: every word is Latin
+LATIN_LANGS = {"es", "fr", "de", "pt", "id", "vi", "sw"}  # Latin-script translations: every word is Latin
+# Chinese/Japanese voices spell Latin acronyms (SOP, KPI) themselves, as their engineers say them
+ACRONYM_VOICE = {"zh", "ja"}
 INDIC = re.compile("[ऀ-ॣ०-෿]")  # any Indian script (danda excluded)
 PAGE_WORDS = (60, 90)          # guide target is 65-80
 MAX_FOR_EXAMPLE = 3
@@ -29,7 +31,7 @@ YOU = re.compile(r"\byou(r|rs|'ll|'re|'ve)?\b", re.I)
 
 
 def sentences(text):
-    return [s for s in re.split(r"(?<=[.!?।])\s+", text.strip()) if s]  # । = danda
+    return [s for s in re.split(r"(?<=[.!?।。！？])\s+", text.strip()) if s]  # । = danda; 。！？ zh/ja
 
 
 def number_words(sentence):
@@ -73,6 +75,8 @@ def lint(mod):
         import pronounce  # words the user chose to hear in English letters
         latin = sorted({w for _, t in clips for w in re.findall(r"[A-Za-z][A-Za-z'-]*", spoken(t))}
                        - pronounce.LATIN_OK.get(mod.LANG, set()))
+        if mod.LANG in ACRONYM_VOICE:
+            latin = [w for w in latin if not re.fullmatch(r"[A-Z0-9-]+|Cpk?", w)]
         if latin:
             add("lesson", f"English left in the spoken text: {', '.join(latin)} (add it to say())")
     unclear = sorted({w for _, t in clips

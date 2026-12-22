@@ -22,7 +22,7 @@ import lesson_lib  # noqa: E402
 import pronounce  # noqa: E402
 
 LATIN = r"[A-Za-z0-9][A-Za-z0-9'-]*(?: [A-Za-z][A-Za-z0-9'-]*)*"   # "SOP", "A3", "Burn Down Chart"
-LATIN_LANGS = {"es", "fr", "de"}  # Latin-script languages: terms come from each lesson's SPOKEN
+LATIN_LANGS = {"es", "fr", "de", "pt", "id", "vi", "sw"}  # Latin-script languages: terms come from each lesson's SPOKEN
 
 names = [a for a in sys.argv[1:] if not a.startswith("--")]
 if not names:
@@ -36,7 +36,7 @@ lang, voice = mods[0].LANG, mods[0].VOICE
 found = {}
 for mod in mods:
     for _, text in lesson_lib.scenes(mod):
-        for s in re.split(r"(?<=[.!?।])\s+", text.strip()):
+        for s in re.split(r"(?<=[.!?।。！？])\s+", text.strip()):
             if lang in LATIN_LANGS:  # every word is Latin: the English terms are the SPOKEN keys
                 terms = [t for t in getattr(mod, "SPOKEN", {})
                          if re.search(rf"(?<![A-Za-z0-9]){re.escape(t)}(?![A-Za-z0-9])", s)]

@@ -261,4 +261,7 @@ const SETS: Record<UiLang, UiSet> = {
 // Live binding: the shared components import { UI } and see the current set.
 // Hindi is the default so existing lessons keep working.
 export let UI: UiSet = SETS.hi;
-export const setUI = (lang: UiLang) => { UI = SETS[lang]; };
+// The world languages (27 Nov 2026) exist only as dub tracks over the English video, so their
+// lesson components show the English labels.
+export type DubOnlyLang = "zh" | "pt" | "id" | "ur" | "ru" | "ja" | "vi" | "sw" | "arz";
+export const setUI = (lang: UiLang | DubOnlyLang) => { UI = lang in SETS ? SETS[lang as UiLang] : SETS.en; };

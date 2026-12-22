@@ -10,6 +10,8 @@ for MOD in "$@"; do
   ID=$($PY -c "import sys; sys.path.insert(0,'narration'); import $MOD as m; print(m.ID)")
   ok=0
   for try in 1 2 3 4 5 6 7 8 9 10; do
+    # a failed attempt can leave a 0-byte clip, which every later attempt would trip over
+    find public/audio/$ID -name '*.mp3' -size 0 -delete 2>/dev/null
     timeout 240 $PY narration/$MOD.py > /dev/null; rc=$?
     [ $rc -eq 0 ] && ok=1 && break
     echo "!! $MOD attempt $try rc=$rc"

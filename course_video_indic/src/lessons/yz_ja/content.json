@@ -1,0 +1,782 @@
+{
+  "pages": [
+    {
+      "key": "p01",
+      "num": 1,
+      "title": "What Yamazumi Is",
+      "example": "Meera's set-top box cell: four operators, four stacked bars, one TAKT line.",
+      "visual": {
+        "type": "icons",
+        "items": [
+          {
+            "label": "-",
+            "icon": "stack",
+            "with": 0
+          },
+          {
+            "label": "-",
+            "icon": "box",
+            "with": 1
+          },
+          {
+            "label": "-",
+            "icon": "person",
+            "with": 2
+          },
+          {
+            "label": "TAKT",
+            "icon": "warning",
+            "tone": "bad",
+            "with": 3
+          }
+        ],
+        "then": {
+          "type": "bars",
+          "label": "TAKT",
+          "value": 30,
+          "suffix": " s",
+          "note": "B",
+          "unit": "-",
+          "with": "example",
+          "items": [
+            {
+              "label": "工程 A",
+              "value": 22,
+              "tone": null,
+              "with": "example"
+            },
+            {
+              "label": "工程 B",
+              "value": 35,
+              "tone": "bad",
+              "with": "example"
+            },
+            {
+              "label": "工程 C",
+              "value": 27,
+              "tone": null,
+              "with": "example"
+            },
+            {
+              "label": "工程 D",
+              "value": 20,
+              "tone": null,
+              "with": "example"
+            }
+          ]
+        }
+      },
+      "bullets": [
+        "A stacked bar chart of work per station",
+        "Japanese: 'piling up'",
+        "Each bar: one operator's tasks",
+        "Above the TAKT line = can't keep up"
+      ],
+      "at": [
+        3.516,
+        8.081,
+        12.041,
+        22.584
+      ],
+      "exampleAt": 30.917
+    },
+    {
+      "key": "p02",
+      "num": 2,
+      "title": "Purpose & Benefits",
+      "example": "One operator waits while another fights a long screw-fastening job — moving one small task could smooth the flow.",
+      "visual": {
+        "type": "icons",
+        "items": [
+          {
+            "label": "-",
+            "icon": "search",
+            "with": 0
+          },
+          {
+            "label": "-",
+            "icon": "person",
+            "with": 1
+          },
+          {
+            "label": "-",
+            "icon": "sequence",
+            "with": 2
+          },
+          {
+            "label": "-",
+            "icon": "wrench",
+            "tone": "bad",
+            "with": 3
+          }
+        ],
+        "then": {
+          "type": "versus",
+          "with": "example",
+          "items": [
+            {
+              "label": "-",
+              "sub": "-",
+              "icon": "screw",
+              "with": "example"
+            },
+            {
+              "label": "-",
+              "sub": "-",
+              "icon": "sequence",
+              "with": "example"
+            }
+          ]
+        }
+      },
+      "bullets": [
+        "Imbalance, waiting, overload at a glance",
+        "Objective basis for staffing",
+        "Shows where cross-training helps",
+        "Never replaces engineering checks"
+      ],
+      "at": [
+        5.445,
+        10.055,
+        16.756,
+        33.737
+      ],
+      "exampleAt": 20.713
+    },
+    {
+      "key": "p03",
+      "num": 3,
+      "title": "TAKT, Cycle & Work Content",
+      "example": "420 net minutes ÷ 840 units = TAKT of 30 seconds. Station B needs 35.",
+      "visual": {
+        "type": "icons",
+        "items": [
+          {
+            "label": "TAKT",
+            "sub": "-",
+            "icon": "clock",
+            "with": 0
+          },
+          {
+            "label": "-",
+            "sub": "-",
+            "icon": "sequence",
+            "with": 1
+          },
+          {
+            "label": "-",
+            "sub": "-",
+            "icon": "hand",
+            "with": 2
+          },
+          {
+            "label": "-",
+            "sub": "-",
+            "icon": "gear",
+            "with": 3
+          }
+        ],
+        "then": {
+          "type": "stat",
+          "value": 30,
+          "suffix": " s",
+          "icon": "clock",
+          "label": "TAKT",
+          "unit": "420 840",
+          "with": "example"
+        }
+      },
+      "bullets": [
+        "TAKT: net time ÷ good units needed",
+        "Cycle time: how often a unit leaves",
+        "Work content: sum of manual tasks",
+        "Keep machine time separate"
+      ],
+      "at": [
+        2.781,
+        9.031,
+        14.721,
+        19.614
+      ],
+      "exampleAt": 22.598
+    },
+    {
+      "key": "p04",
+      "num": 4,
+      "title": "Chart Structure",
+      "example": "Station A stacks to 22 seconds; Station B reaches 35, well above the line.",
+      "visual": {
+        "type": "bars",
+        "label": "TAKT",
+        "value": 30,
+        "suffix": " s",
+        "note": "B",
+        "unit": "TAKT",
+        "with": 0,
+        "items": [
+          {
+            "label": "工程 A",
+            "value": 22,
+            "tone": null,
+            "with": 0
+          },
+          {
+            "label": "工程 B",
+            "value": 35,
+            "tone": "bad",
+            "with": 0
+          }
+        ]
+      },
+      "bullets": [
+        "One bar per operator or station",
+        "Seconds up the side, TAKT line across",
+        "Each block = a task, in order",
+        "Colors show task types, not scores"
+      ],
+      "at": [
+        3.115,
+        8.513,
+        13.343,
+        18.981
+      ],
+      "exampleAt": 28.445
+    },
+    {
+      "key": "p05",
+      "num": 5,
+      "title": "Reliable Time Study",
+      "example": "Firmware flashing runs while the operator fastens screws, so Meera times each element separately.",
+      "visual": {
+        "type": "flow",
+        "items": [
+          {
+            "label": "-",
+            "icon": "pin",
+            "with": 0
+          },
+          {
+            "label": "-",
+            "icon": "clock",
+            "with": 1
+          },
+          {
+            "label": "-",
+            "icon": "walk",
+            "with": 2
+          },
+          {
+            "label": "-",
+            "icon": "gear",
+            "tone": "good",
+            "with": 3
+          }
+        ]
+      },
+      "bullets": [
+        "Define where each task starts and ends",
+        "Many cycles, across shifts",
+        "Capture walking, stops, changeovers",
+        "Separate machine from manual time"
+      ],
+      "at": [
+        7.518,
+        15.61,
+        18.558,
+        22.844
+      ],
+      "exampleAt": 27.017
+    },
+    {
+      "key": "p06",
+      "num": 6,
+      "title": "Classifying the Work",
+      "example": "Meera's operator walks 5 seconds to fetch screws. Point-of-use bins remove that waste.",
+      "visual": {
+        "type": "icons",
+        "items": [
+          {
+            "label": "-",
+            "icon": "check",
+            "tone": "good",
+            "with": 0
+          },
+          {
+            "label": "-",
+            "icon": "shield",
+            "with": 1
+          },
+          {
+            "label": "-",
+            "icon": "cross",
+            "tone": "bad",
+            "with": 2
+          },
+          {
+            "label": "ECRS",
+            "icon": "wrench",
+            "with": 3
+          }
+        ],
+        "then": {
+          "type": "versus",
+          "with": "example",
+          "items": [
+            {
+              "label": "s 5",
+              "sub": "-",
+              "icon": "walk",
+              "with": "example"
+            },
+            {
+              "label": "-",
+              "sub": "-",
+              "icon": "tray",
+              "with": "example"
+            }
+          ]
+        }
+      },
+      "bullets": [
+        "Value-added: what the customer wants",
+        "Necessary non-value-added: checks, traceability",
+        "Waste: searching, walking, waiting",
+        "ECRS — but keep quality & safety checks"
+      ],
+      "at": [
+        3.479,
+        9.173,
+        15.405,
+        20.169
+      ],
+      "exampleAt": 34.82
+    },
+    {
+      "key": "p07",
+      "num": 7,
+      "title": "Building Current State",
+      "example": "TAKT 30 s: A = 22, B = 35, C = 27, D = 20. B is 5 seconds over — the first priority.",
+      "visual": {
+        "type": "bars",
+        "label": "TAKT",
+        "value": 30,
+        "suffix": " s",
+        "note": "B s 5",
+        "unit": "-",
+        "with": "example",
+        "items": [
+          {
+            "label": "工程 A",
+            "value": 22,
+            "tone": null,
+            "with": "example"
+          },
+          {
+            "label": "工程 B",
+            "value": 35,
+            "tone": "bad",
+            "with": "example"
+          },
+          {
+            "label": "工程 C",
+            "value": 27,
+            "tone": null,
+            "with": "example"
+          },
+          {
+            "label": "工程 D",
+            "value": 20,
+            "tone": null,
+            "with": "example"
+          }
+        ]
+      },
+      "bullets": [
+        "Approved demand → TAKT",
+        "One bar per station, TAKT line drawn",
+        "Check the chart against reality",
+        "A short bar ≠ spare capacity"
+      ],
+      "at": [
+        0.278,
+        5.338,
+        11.106,
+        35.045
+      ],
+      "exampleAt": 16.229
+    },
+    {
+      "key": "p08",
+      "num": 8,
+      "title": "Line Balancing",
+      "example": "A 5-second labeling task moves from B to D: B = 30, D = 25. Then pilot and re-measure.",
+      "visual": {
+        "type": "icons",
+        "items": [
+          {
+            "label": "-",
+            "icon": "sequence",
+            "with": 0
+          },
+          {
+            "label": "-",
+            "icon": "scale",
+            "with": 1
+          },
+          {
+            "label": "-",
+            "icon": "clipboard",
+            "with": 2
+          },
+          {
+            "label": "ECRS",
+            "icon": "person",
+            "with": 3
+          }
+        ],
+        "then": {
+          "type": "bars",
+          "label": "TAKT",
+          "value": 30,
+          "suffix": " s",
+          "note": "s B D 5",
+          "unit": "-",
+          "with": "example",
+          "items": [
+            {
+              "label": "工程 A",
+              "value": 22,
+              "tone": null,
+              "with": "example"
+            },
+            {
+              "label": "工程 B",
+              "value": 30,
+              "tone": "good",
+              "with": "example"
+            },
+            {
+              "label": "工程 C",
+              "value": 27,
+              "tone": null,
+              "with": "example"
+            },
+            {
+              "label": "工程 D",
+              "value": 25,
+              "tone": null,
+              "with": "example"
+            }
+          ]
+        }
+      },
+      "bullets": [
+        "Move tasks or improve methods",
+        "Not perfectly equal bars",
+        "Respect layout, sequence, skills, checks",
+        "Try ECRS before adding people"
+      ],
+      "at": [
+        0.258,
+        9.057,
+        13.591,
+        19.869
+      ],
+      "exampleAt": 24.394
+    },
+    {
+      "key": "p09",
+      "num": 9,
+      "title": "Manpower & Efficiency",
+      "example": "104 seconds of work at a 30-second TAKT = 4 operators; efficiency about 87%.",
+      "visual": {
+        "type": "stat",
+        "value": 4,
+        "suffix": "-",
+        "icon": "person",
+        "label": "s s TAKT 104 30",
+        "unit": "87",
+        "with": "example"
+      },
+      "bullets": [
+        "Manual work ÷ TAKT, round up",
+        "Balance efficiency: work vs capacity",
+        "A planning floor, not a promise",
+        "Prove output before cutting people"
+      ],
+      "at": [
+        4.421,
+        17.501,
+        27.153,
+        31.87
+      ],
+      "exampleAt": 9.137
+    },
+    {
+      "key": "p10",
+      "num": 10,
+      "title": "Bottlenecks & Machines",
+      "example": "Two audio testers: 160 units/hour on paper — about 140 good ones in reality.",
+      "visual": {
+        "type": "icons",
+        "items": [
+          {
+            "label": "-",
+            "icon": "person",
+            "with": 0
+          },
+          {
+            "label": "-",
+            "icon": "gear",
+            "with": 1
+          },
+          {
+            "label": "-",
+            "icon": "clock",
+            "with": 2
+          },
+          {
+            "label": "-",
+            "icon": "chartDown",
+            "with": 3
+          }
+        ],
+        "then": {
+          "type": "compare",
+          "before": {
+            "label": "-",
+            "value": 160
+          },
+          "after": {
+            "label": "-",
+            "value": 140
+          },
+          "unit": "-",
+          "note": "-",
+          "with": "example"
+        }
+      },
+      "bullets": [
+        "Not every long bar is an operator bottleneck",
+        "Shared machines need their own check",
+        "Split manual, automatic, loading, waiting",
+        "Adjust for uptime, changeovers, yield"
+      ],
+      "at": [
+        2.756,
+        8.151,
+        15.858,
+        21.547
+      ],
+      "exampleAt": 26.895
+    },
+    {
+      "key": "p11",
+      "num": 11,
+      "title": "Mixed-Model Lines",
+      "example": "Averages 27 s across the mix, but 42 s on the audio model — a long batch piles up work fast.",
+      "visual": {
+        "type": "bars",
+        "label": "TAKT",
+        "value": 30,
+        "suffix": " s",
+        "note": "-",
+        "unit": "-",
+        "with": "example",
+        "items": [
+          {
+            "label": "-",
+            "value": 27,
+            "with": "example"
+          },
+          {
+            "label": "-",
+            "value": 42,
+            "tone": "bad",
+            "with": "example"
+          }
+        ]
+      },
+      "bullets": [
+        "One chart can hide trouble",
+        "Model-specific bars, worst case",
+        "Flexible, qualified staff",
+        "Heijunka and SMED smooth the mix"
+      ],
+      "at": [
+        3.461,
+        22.95,
+        28.557,
+        32.835
+      ],
+      "exampleAt": 7.576
+    },
+    {
+      "key": "p12",
+      "num": 12,
+      "title": "KPIs & Verification",
+      "example": "Plan attainment counts good units against the plan; first-pass yield counts units passing first time.",
+      "visual": {
+        "type": "icons",
+        "items": [
+          {
+            "label": "-",
+            "icon": "test",
+            "with": 0
+          },
+          {
+            "label": "-",
+            "icon": "clipboard",
+            "with": 1
+          },
+          {
+            "label": "UPPH",
+            "icon": "chartUp",
+            "with": 2
+          },
+          {
+            "label": "-",
+            "icon": "person",
+            "with": 3
+          }
+        ]
+      },
+      "bullets": [
+        "A balanced chart is a hypothesis",
+        "Leading: standard-work adherence",
+        "Lagging: good output, defects, UPPH",
+        "Check ergonomics with operators"
+      ],
+      "at": [
+        0.243,
+        6.886,
+        12.598,
+        39.435
+      ],
+      "exampleAt": 27.765
+    },
+    {
+      "key": "p13",
+      "num": 13,
+      "title": "Case: Set-Top Box Cell",
+      "example": "Short of 120 is normal: uptime and yield always cost something.",
+      "visual": {
+        "type": "compare",
+        "before": {
+          "label": "-",
+          "value": 103
+        },
+        "after": {
+          "label": "-",
+          "value": 116
+        },
+        "unit": "120",
+        "note": "-",
+        "with": 2
+      },
+      "bullets": [
+        "Before: B capped output near 103/hour",
+        "After: B down to 30 seconds",
+        "About 116 good/hour vs 120 theoretical",
+        "Done only after two stable weeks"
+      ],
+      "at": [
+        3.673,
+        10.43,
+        15.482,
+        31.677
+      ],
+      "exampleAt": 24.903
+    },
+    {
+      "key": "p14",
+      "num": 14,
+      "title": "Do's & Don'ts",
+      "example": "Removing a barcode check looks like 6 seconds saved. It's not a balance — it's a traceability risk.",
+      "visual": {
+        "type": "icons",
+        "items": [
+          {
+            "label": "-",
+            "icon": "clock",
+            "tone": "good",
+            "with": 0
+          },
+          {
+            "label": "-",
+            "icon": "person",
+            "tone": "good",
+            "with": 1
+          },
+          {
+            "label": "ESD",
+            "icon": "shield",
+            "tone": "good",
+            "with": 2
+          },
+          {
+            "label": "-",
+            "icon": "cross",
+            "tone": "bad",
+            "with": 3
+          }
+        ]
+      },
+      "bullets": [
+        "Measure real work, keep data current",
+        "Involve operators, Quality, Engineering",
+        "Protect safety, ESD, testing, traceability",
+        "No best-case times, no headcount cutting"
+      ],
+      "at": [
+        2.52,
+        7.492,
+        12.133,
+        17.417
+      ],
+      "exampleAt": 30.997
+    },
+    {
+      "key": "p15",
+      "num": 15,
+      "title": "90-Day Roadmap",
+      "example": "An out-of-date chart is worse than no chart at all.",
+      "visual": {
+        "type": "timeline",
+        "items": [
+          {
+            "label": "-",
+            "sub": "1 30",
+            "icon": "clock",
+            "with": 0
+          },
+          {
+            "label": "ECRS",
+            "sub": "31–60",
+            "icon": "sequence",
+            "with": 1
+          },
+          {
+            "label": "SOP",
+            "sub": "61–90",
+            "icon": "chartUp",
+            "with": 2
+          }
+        ]
+      },
+      "bullets": [
+        "Days 1–30: pilot line, time studies, baseline",
+        "Days 31–60: ECRS, rebalance, qualify",
+        "Days 61–90: verify, update SOPs, expand",
+        "Keep charts current"
+      ],
+      "at": [
+        5.893,
+        15.233,
+        23.581,
+        32.658
+      ],
+      "exampleAt": 39.2
+    }
+  ]
+}

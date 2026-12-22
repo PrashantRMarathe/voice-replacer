@@ -106,7 +106,9 @@ def main():
     patch("src/lessons/plan.ts", "    if (/[.!?][\"”']?$/.test(w.w)) {",
           "    if (/[.!?।][\"”']?$/.test(w.w)) {  // । = danda (Hindi, Marathi)")
     patch("narration/lesson_lib.py", 'breaks = [k for k in range(1, n) if ends(k, ".!?")]',
-          'breaks = [k for k in range(1, n) if ends(k, ".!?।")]  # । = danda (Hindi, Marathi)')
+          'breaks = [k for k in range(1, n) if ends(k, ".!?।。！？")]  # । = danda (Hindi, Marathi); 。！？ zh/ja')
+    patch("narration/lesson_lib.py", '        if k in anchors or not ends(k, ",;:—–"):',
+          '        if k in anchors or not ends(k, ",;:—–，、；："):')
     patch("narration/lesson_lib.py",
           '    comm = edge_tts.Communicate(say(mod, text), VOICE, rate=RATE, boundary="WordBoundary")',
           '    # each lesson sets its own voice (e.g. hi-IN-MadhurNeural)\n'
@@ -117,7 +119,7 @@ def main():
     patch(L, "MAX_SENT_WORDS = 20\n",
           "MAX_SENT_WORDS = 20\nMAX_SENT_WORDS_INDIC = 26  # Hindi etc. spell postpositions as separate words\n")
     patch(L, 'return [s for s in re.split(r"(?<=[.!?])\\s+", text.strip()) if s]',
-          'return [s for s in re.split(r"(?<=[.!?।])\\s+", text.strip()) if s]  # । = danda')
+          'return [s for s in re.split(r"(?<=[.!?।。！？])\\s+", text.strip()) if s]  # । = danda; 。！？ zh/ja')
     patch(L, '''    add = lambda where, msg: issues.append(f"{where}: {msg}")
 
     if re.match(''', '''    add = lambda where, msg: issues.append(f"{where}: {msg}")

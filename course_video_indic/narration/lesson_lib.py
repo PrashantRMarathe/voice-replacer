@@ -189,7 +189,7 @@ def aligned_word_times(text: str, mp3: Path):
     inner = [(a, min(b, d)) for a, b in sil if a > s0 + 0.05 and b < s1 - 0.05]
 
     ends = lambda k, pat: words[k - 1].rstrip("\"”'")[-1:] in pat
-    breaks = [k for k in range(1, n) if ends(k, ".!?।")]  # । = danda (Hindi, Marathi)
+    breaks = [k for k in range(1, n) if ends(k, ".!?।。！？")]  # । = danda (Hindi, Marathi); 。！？ zh/ja
 
     # anchors: word boundary k (between words k-1 and k) -> (end of k-1, start of k)
     anchors = {0: (s0, s0), n: (s1, s1)}
@@ -204,7 +204,7 @@ def aligned_word_times(text: str, mp3: Path):
         return t_lo + f * (t_hi - t_lo), t_lo, t_hi
 
     for k in range(1, n):
-        if k in anchors or not ends(k, ",;:—–"):
+        if k in anchors or not ends(k, ",;:—–，、；："):
             continue
         est, t_lo, t_hi = expected(k)
         best = None

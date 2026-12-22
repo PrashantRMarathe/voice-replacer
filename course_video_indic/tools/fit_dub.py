@@ -29,14 +29,26 @@ PAD, QUIZ_LEAD = 2.2, 1.2          # src/lessons/plan.ts
 SPILL = 1.0
 COMP = json.loads((ROOT / "src/dub/lessons.json").read_text(encoding="utf-8"))
 DRIVE = Path("G:/My Drive/FFIQ_indic/final/dub")
-LANG3 = {"te": "tel", "hi": "hin", "ta": "tam", "mr": "mar", "kn": "kan", "bn": "ben", "ml": "mal", "es": "spa", "fr": "fra", "de": "deu", "ar": "ara"}
-ENDS = ("।", ".", "?", "!", "؟")  # ؟ = Arabic question mark
-RTL = {"ar"}  # subtitle lines start with a right-to-left mark (U+200F), so players lay them out RTL
+LANG3 = {"te": "tel", "hi": "hin", "ta": "tam", "mr": "mar", "kn": "kan", "bn": "ben", "ml": "mal", "es": "spa", "fr": "fra", "de": "deu", "ar": "ara",
+         "zh": "zho", "pt": "por", "id": "ind", "ur": "urd", "ru": "rus", "ja": "jpn", "vi": "vie", "sw": "swa", "arz": "arz"}
+ENDS = ("।", ".", "?", "!", "؟", "。", "！", "？")  # ؟ = Arabic question mark; 。！？ Chinese/Japanese
+RTL = {"ar", "ur", "arz"}  # subtitle lines start with a right-to-left mark (U+200F), so players lay them out RTL
+# Chinese/Japanese: each caption "word" is a clause (the script has a space after every 。，、);
+# a subtitle line joins clauses without spaces, up to CJK_LINE characters
+CJK = {"zh": 18, "ja": 22}
+TWO_PASS = {"zh", "pt", "id", "ur", "ru", "ja", "vi", "sw", "arz"}  # exact -14 LUFS (see track)
 
 
 def dur(f):
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)]))
+
+
+def integrated(f):
+    """Integrated loudness (LUFS) of a file."""
+    err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(f), "-af", "ebur128", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    return float(err[err.rfind("Summary:"):].split("I:")[1].split()[0])
 
 
 def ff(*args):
@@ -77,7 +89,7 @@ def fit(lid, lang):
     t, _, _ = english(lid)
     src, dst = ROOT / f"public/audio/{lid}_{lang}", ROOT / f"public/audio/{lid}_dub_{lang}"
     dst.mkdir(parents=True, exist_ok=True)
-    tmp = ROOT / "out/tmp/fit_dub.wav"
+    tmp = ROOT / f"out/tmp/fit_{lid}_{lang}.wav"  # per lesson+language: runs can go in parallel
     speed = {}
     for k, e in t.items():
         ff("-i", str(src / f"{k}.mp3"), "-af",
@@ -104,12 +116,35 @@ def subtitles(lid, lang, starts, speed):
         line = []
         for i, w in enumerate(ws):
             line.append(w)
-            if w["w"].endswith(ENDS) or len(line) >= 8 or i == len(ws) - 1:
+            if lang in CJK:
+                nxt = ws[i + 1]["w"] if i + 1 < len(ws) else ""
+                full = len("".join(x["w"] for x in line)) + len(nxt) > CJK[lang]
+                done = w["w"].endswith(ENDS) or full or i == len(ws) - 1
+            elif lang in TWO_PASS:
+                # new languages: break at 8 words, but never leave a 1-3 word tail of the sentence
+                # alone on the next line (up to 11 words then); else split long sentences evenly
+                left, tail = 0, 0
+                for x in ws[i + 1:]:
+                    left += 1
+                    tail += len(x["w"]) + 1
+                    if x["w"].endswith(ENDS):
+                        break
+                fits = left <= 3 and len(line) + left <= 11 and len(" ".join(x["w"] for x in line)) + tail <= 84
+                done = w["w"].endswith(ENDS) or i == len(ws) - 1 or (len(line) >= 8 and not fits)
+            else:
+                done = w["w"].endswith(ENDS) or len(line) >= 8 or i == len(ws) - 1
+            if done:
                 a = starts[k] + line[0]["s"] / speed[k]
                 b = starts[k] + line[-1]["e"] / speed[k]
-                txt = " ".join(x["w"] for x in line)
+                if lang in CJK:  # clauses join without spaces; a Latin word keeps its spaces
+                    txt = re.sub(r"(?<=[^\x00-\x7f]) (?=[^\x00-\x7f])", "", " ".join(x["w"] for x in line))
+                    txt = re.sub("[，、；：]$", "", txt)  # a line-final comma reads oddly on screen
+                else:
+                    txt = " ".join(x["w"] for x in line)
                 if lang in RTL:  # the script uses , and ? (caption sync splits on them): show ، and ؟
                     txt = "‏" + re.sub(r",(?=\s|$)", "،", txt).replace("?", "؟")
+                    if lang == "ur":  # Urdu full stop
+                        txt = re.sub(r"(?<!\d)\.(?=\s|$)", "۔", txt)
                 cues.append((a, max(b, a + 1.0), txt))
                 line = []
     cues.sort()
@@ -121,6 +156,8 @@ def track(lid, lang):
     comp = COMP[lid]
     out = ROOT / "out/dub"
     video = out / f"{comp}_video.mp4"
+    if not video.exists():  # music + effects stem only (scripts/render_me.sh), same audio
+        video = out / f"{comp}_me.m4a"
     clips = ROOT / f"public/audio/{lid}_dub_{lang}"
     speed = json.loads((clips / "speed.json").read_text(encoding="utf-8"))
     starts, total = clip_starts(lid)
@@ -135,9 +172,29 @@ def track(lid, lang):
         ms = round(starts[k] * 1000)
         chains.append(f"[{i}:a]aresample=48000,adelay={ms}|{ms}[v{i}]")
     vo = "".join(f"[v{i}]" for i in range(1, len(keys) + 1))
-    graph = ";".join(chains) + f";{vo}amix=inputs={len(keys)}:normalize=0[voice];"         "[0:a]aresample=48000[me];[me][voice]amix=inputs=2:normalize=0:duration=first,"         "loudnorm=I=-14:TP=-1.5:LRA=11[a]"
-    ff("-i", str(video), *inputs, "-filter_complex", graph, "-map", "[a]",
-       "-ar", "48000", "-c:a", "aac", "-b:a", "192k", str(out / f"{comp}_{lang}.m4a"))
+    mix = ";".join(chains) + f";{vo}amix=inputs={len(keys)}:normalize=0[voice];"         "[0:a]aresample=48000[me];[me][voice]amix=inputs=2:normalize=0:duration=first"
+    dst = out / f"{comp}_{lang}.m4a"
+    if lang in TWO_PASS:
+        # one-pass loudnorm lands 0.7-1.4 LU under -14 on a whole lesson (the first 11 tracks
+        # measure -14.7 to -15.4): measure the mix first, then normalise it to the target
+        wav = ROOT / f"out/tmp/mix_{lid}_{lang}.wav"
+        ff("-i", str(video), *inputs, "-filter_complex", mix + "[a]", "-map", "[a]", "-ar", "48000", str(wav))
+        # linear loudnorm stops short when a peak would pass -1.5 dBTP, so: exact gain to -14 LUFS,
+        # a fast limiter (-2 dBFS) for the few music/effect peaks, then one correction pass
+        gain = -14 - integrated(wav)
+        for _ in range(3):
+            # limiter at 4x the sample rate, so it also catches the peaks between samples (true peak)
+            ff("-i", str(wav), "-af", f"volume={gain:.2f}dB,aresample=192000,"
+               "alimiter=limit=0.75:level=false:attack=1:release=60,aresample=48000",
+               "-ar", "48000", "-c:a", "aac", "-b:a", "192k", str(dst))
+            got = integrated(dst)
+            if abs(got + 14) <= 0.15:
+                break
+            gain += -14 - got
+        wav.unlink()
+    else:  # the first 11 languages, as they were made
+        ff("-i", str(video), *inputs, "-filter_complex", mix + ",loudnorm=I=-14:TP=-1.5:LRA=11[a]", "-map", "[a]",
+           "-ar", "48000", "-c:a", "aac", "-b:a", "192k", str(dst))
     (out / f"{comp}_{lang}.srt").write_text(subtitles(lid, lang, starts, speed), encoding="utf-8")
     print(f"{comp}_{lang}.m4a + .srt")
 
@@ -175,6 +232,11 @@ if __name__ == "__main__":
         fit(lid, langs[0])
     elif cmd == "track":
         track(lid, langs[0])
+    elif cmd == "srt":  # subtitles only, from the fitted clips (no new mix)
+        sp = json.loads((ROOT / f"public/audio/{lid}_dub_{langs[0]}/speed.json").read_text(encoding="utf-8"))
+        (ROOT / f"out/dub/{COMP[lid]}_{langs[0]}.srt").write_text(
+            subtitles(lid, langs[0], clip_starts(lid)[0], sp), encoding="utf-8")
+        print(f"{COMP[lid]}_{langs[0]}.srt")
     elif cmd == "pack":
         pack(lid, langs)
     elif cmd == "all":

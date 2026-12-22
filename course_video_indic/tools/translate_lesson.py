@@ -23,28 +23,41 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "narration"))
 sys.path.insert(0, str(ROOT / "tools"))
-from lesson_terms import TERMS  # noqa: E402
+from lesson_terms import TERMS, GLOSSARY  # noqa: E402
 
 LANGS = {"ta": ("Tamil", "ta-IN-PallaviNeural"), "te": ("Telugu", "te-IN-ShrutiNeural"),
          "mr": ("Marathi", "mr-IN-AarohiNeural"), "kn": ("Kannada", "kn-IN-SapnaNeural"),
          "bn": ("Bengali", "bn-IN-TanishaaNeural"), "ml": ("Malayalam", "ml-IN-SobhanaNeural"),
          "es": ("Spanish", "es-MX-DaliaNeural"), "fr": ("French", "fr-FR-DeniseNeural"),
          "de": ("German", "de-DE-KatjaNeural"),
-         "ar": ("Arabic", "ar-SA-ZariyahNeural")}
+         "ar": ("Arabic", "ar-SA-ZariyahNeural"),
+         # world languages (27 Nov 2026): dub tracks only, translated from the ENGLISH (prep + build_dub)
+         "zh": ("Chinese", "zh-CN-XiaoxiaoNeural"), "pt": ("Portuguese", "pt-BR-FranciscaNeural"),
+         "id": ("Indonesian", "id-ID-GadisNeural"), "ur": ("Urdu", "ur-PK-UzmaNeural"),
+         "ru": ("Russian", "ru-RU-SvetlanaNeural"), "ja": ("Japanese", "ja-JP-NanamiNeural"),
+         "vi": ("Vietnamese", "vi-VN-HoaiMyNeural"), "sw": ("Swahili", "sw-KE-ZuriNeural"),
+         "arz": ("Egyptian Arabic", "ar-EG-SalmaNeural")}
 SAME_SCRIPT = {"mr"}  # Devanagari like Hindi: the "no Hindi left" checks cannot apply
-LATIN_SCRIPT = {"es", "fr", "de"}  # every word is Latin: check the English terms by name, not "same Latin tokens"
+LATIN_SCRIPT = {"es", "fr", "de", "pt", "id", "vi", "sw"}  # every word is Latin: check the English terms by name
 # French/German write 4,8 and 12 000 (narrow no-break space) / 12.000: the check compares digits only
-LOCAL_NUMBERS = {"fr", "de"}
+LOCAL_NUMBERS = {"fr", "de", "pt", "id", "vi", "ru"}
 # Arabic: English terms stay Latin in the text (like the Indian languages) and say() voices them in
 # Arabic letters; digits are Western, as in the Hindi. Only dub tracks: no Noto loader in indicFonts.ts
-NO_FONT_LOADER = {"ar"}
+NO_FONT_LOADER = {"ar", "zh", "ja", "ur", "ru", "arz"}
+# world languages: only the spoken lines are translated (prep -> build_dub); Chinese/Japanese/Russian
+# may write a lean term in its local form (改善, кайдзен): lesson_terms.GLOSSARY
+WORLD = {"zh", "pt", "id", "ur", "ru", "ja", "vi", "sw", "arz"}
+CJK = {"zh", "ja"}
+RTL_SRC = {"ur", "arz"}  # written with Latin , ? . like the Arabic scripts; fit_dub shows ، ؟ ۔
 LOCAL_DIGITS = re.compile("\\d+(?:[.,\u202f]\\d+)*")
 INDIC = re.compile("[ऀ-ॣ०-෿]")  # any Indian script (danda excluded), for LATIN_SCRIPT
 DEVA = re.compile("[ऀ-ॣ०-ॿ]")  # Devanagari minus the danda । ॥ (Bengali uses it too)
 TS_STR = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 DIGITS = re.compile(r"\d+(?:[.,]\d+)*")
 LATIN = re.compile(r"\d*[A-Za-z][A-Za-z0-9]*")
-FSTRING_WORDS = {"स्टेशन": {"ta": "ஸ்டேஷன்", "te": "స్టేషన్", "mr": "स्टेशन", "kn": "ಸ್ಟೇಷನ್", "bn": "স্টেশন", "ml": "സ്റ്റേഷൻ", "es": "estación", "fr": "poste", "de": "Station", "ar": "المحطة"}}  # Hindi inside f"..." strings (Yamazumi)
+FSTRING_WORDS = {"स्टेशन": {"ta": "ஸ்டேஷன்", "te": "స్టేషన్", "mr": "स्टेशन", "kn": "ಸ್ಟೇಷನ್", "bn": "স্টেশন", "ml": "സ്റ്റേഷൻ", "es": "estación", "fr": "poste", "de": "Station", "ar": "المحطة",
+                          "zh": "工位", "pt": "posto", "id": "stasiun", "ur": "اسٹیشن", "ru": "пост",
+                          "ja": "工程", "vi": "trạm", "sw": "kituo", "arz": "المحطة"}}  # Hindi inside f"..." strings (Yamazumi)
 
 
 def line_starts(src):
@@ -103,7 +116,87 @@ def term_count(term, text):
     return len(re.findall(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])", text))
 
 
+CJK_CHAR = re.compile("[぀-ヿ㐀-鿿豈-﫿]")
+CJK_PUNCT = "。！？，、；："
+OTHER_SCRIPT = {  # a world-language line must not carry another language's script
+    "zh": re.compile("[぀-ヿЀ-ӿ؀-ۿ]"),   # no kana, Cyrillic, Arabic
+    "ja": re.compile("[Ѐ-ӿ؀-ۿ]"),
+    "ru": re.compile("[぀-鿿؀-ۿ]"),
+    "ur": re.compile("[぀-鿿Ѐ-ӿ]"),
+    "arz": re.compile("[぀-鿿Ѐ-ӿٹڈڑںھہے]"),  # no Urdu letters
+}
+
+
+def normalize_world(tr, lang):
+    """House style of the source text, so translators can type naturally.
+    zh/ja: full-width punctuation, one space after each mark (each clause is one caption "word"; the
+    voice drops the spaces in pronounce.fix), no other spaces next to Han/kana.
+    ur/arz: the Arabic-script marks become Latin , ? . (lesson_lib splits sentences on .!?; fit_dub
+    shows ، ؟ ۔ again in the subtitles)."""
+    tr = tr.strip()
+    if lang in CJK:
+        tr = re.sub(r"(?<=[^\x00-\x7f]),\s*", "，", tr)
+        tr = re.sub(r"(?<=[^\x00-\x7f])\?\s*", "？", tr)
+        tr = re.sub(r"(?<=[^\x00-\x7f])!\s*", "！", tr)
+        tr = re.sub(r"(?<=[^\x00-\x7f])\.(?!\d)\s*", "。", tr)
+        tr = tr.replace("(", "（").replace(")", "）")
+        tr = re.sub(rf"\s*([{CJK_PUNCT}])\s*", r"\1 ", tr).strip()
+        tr = re.sub(r"(?<=[぀-ヿ㐀-鿿（）「」])\s+(?=[぀-ヿ㐀-鿿（）「」])", "", tr)
+        tr = re.sub(rf"([{CJK_PUNCT}])(?=\S)", r"\1 ", tr)  # a mark is always followed by a space
+    if lang in RTL_SRC:
+        tr = tr.replace("،", ",").replace("؟", "?").replace("۔", ".").replace("؛", ";")
+        tr = re.sub(r"\s+([,?.;!])", r"\1", tr)
+    return re.sub(r"\s{2,}", " ", tr)
+
+
+def local_count(t, tr, lang):
+    """How often term t is in the translation: as the English term, or as a GLOSSARY local form."""
+    n = term_count(t, tr)
+    low = tr.lower()
+    for f in GLOSSARY.get(lang, {}).get(t, []):
+        n += low.count(f.lower())
+    return n
+
+
+def check_world(hi, tr, n, lang):
+    errs = []
+    if lang in LOCAL_NUMBERS:
+        got = Counter(re.sub(r"\D", "", d) for d in LOCAL_DIGITS.findall(tr))
+        if Counter(re.sub(r"\D", "", d) for d in DIGITS.findall(hi)) != got:
+            errs.append(f"{n}: digits differ: {DIGITS.findall(hi)} vs {LOCAL_DIGITS.findall(tr)}")
+    elif Counter(DIGITS.findall(hi)) != Counter(DIGITS.findall(tr)):
+        errs.append(f"{n}: digits differ: {DIGITS.findall(hi)} vs {DIGITS.findall(tr)}")
+    # every English term of the Hindi line (TERMS keys + its Latin words) must be there, as the
+    # English term or (zh/ja/ru) its glossary form; Latin languages: at least as often
+    found = {t for t in TERMS[lang] if term_count(t, hi)}
+    # a Latin word that is only part of a found term ("Poka" in "Poka Yoke") is checked as that term,
+    # so a glossary form (防错) can stand for the whole term
+    rest = LATIN.sub(" ", re.sub("|".join(re.escape(t) for t in sorted(found, key=len, reverse=True)), " ", hi))         if found else hi
+    terms = sorted(found | (set(LATIN.findall(hi)) - {w for t in found for w in LATIN.findall(t)})
+                   | set(LATIN.findall(rest)), key=len, reverse=True)
+    for t in terms:
+        want, got = term_count(t, hi), local_count(t, tr, lang)
+        if got < want:
+            local = GLOSSARY.get(lang, {}).get(t)
+            errs.append(f"{n}: term {t!r} {want}x in the source, {got}x in the translation"
+                        + (f" (write it as {t!r} or {' / '.join(local)})" if local else f" (keep {t!r} as written)"))
+    if INDIC.search(tr) or DEVA.search(tr):
+        errs.append(f"{n}: Indian script left in the translation")
+    if lang not in LATIN_SCRIPT:
+        # no English beyond the source's own Latin words (the voice would guess it)
+        extra = sorted(set(LATIN.findall(tr)) - set(LATIN.findall(hi)) - {"Why", "X"})
+        if extra:
+            errs.append(f"{n}: Latin words not in the source: {extra} (write them in the language)")
+        if lang in OTHER_SCRIPT and OTHER_SCRIPT[lang].search(tr):
+            errs.append(f"{n}: wrong script in the translation")
+    if lang in CJK and not CJK_CHAR.search(tr):
+        errs.append(f"{n}: no Chinese/Japanese characters")
+    return errs
+
+
 def check(hi, tr, n, lang):
+    if lang in WORLD:
+        return check_world(hi, tr, n, lang)
     errs = []
     if lang in LOCAL_NUMBERS:
         # 4.8 -> 4,8 and 12,000 -> 12 000 / 12.000: compare the digits with the separators taken out
@@ -131,20 +224,26 @@ def check(hi, tr, n, lang):
     return errs
 
 
-def build(mod_name, lang, file):
+def read_lines(file):
+    lines = {}
+    for line in Path(file).read_text(encoding="utf-8-sig").splitlines():
+        if line.strip() and not line.startswith("#"):
+            k, _, v = line.partition("|")
+            lines[int(k)] = v.rstrip()  # a leading space is meaningful (a suffix after a number)
+    return lines
+
+
+def build(mod_name, lang, file, lines=None, checked=None, register=True):
     src, lid, tsx = sources(mod_name)
     name, voice = LANGS[lang]
     hi = hindi_strings(mod_name)
-    lines = {}
-    for line in Path(file).read_text(encoding="utf-8-sig").splitlines():
-        if line.strip():
-            k, _, v = line.partition("|")
-            lines[int(k)] = v.rstrip()  # a leading space is meaningful (a suffix after a number)
+    lines = read_lines(file) if lines is None else lines
     errs = [f"line {i} missing" for i in range(1, len(hi) + 1) if i not in lines]
     errs += [f"extra line {k}" for k in lines if not 1 <= k <= len(hi)]
     if not errs:
         for i, h in enumerate(hi, 1):
-            errs += check(h, lines[i], i, lang)
+            if checked is None or i in checked:
+                errs += check(h, lines[i], i, lang)
     if errs:
         sys.exit("NOT written:\n  " + "\n  ".join(errs))
 
@@ -171,7 +270,8 @@ def build(mod_name, lang, file):
     for hindi, forms in FSTRING_WORDS.items():
         out = out.replace(hindi, forms[lang])
     out = re.sub(r"^VOICE = .*$", f'VOICE = "{voice}"   # female (user, 2 Nov 2026)', out, flags=re.M)
-    out = out.replace(r'rf"\b{re.escape(en)}\b"', 'rf"(?<![A-Za-z0-9]){re.escape(en)}(?![A-Za-z0-9])"')
+    out = out.replace(r'rf"\b{re.escape(en)}\b"', 'rf"(?<![A-Za-z0-9\u00C0-\u024F\u1E00-\u1EFF]){re.escape(en)}(?![A-Za-z0-9\u00C0-\u024F\u1E00-\u1EFF])"')
+    out = out.replace('rf"(?<![A-Za-z0-9]){re.escape(en)}(?![A-Za-z0-9])"', 'rf"(?<![A-Za-z0-9\u00C0-\u024F\u1E00-\u1EFF]){re.escape(en)}(?![A-Za-z0-9\u00C0-\u024F\u1E00-\u1EFF])"')
     if lang not in SAME_SCRIPT:
         out = out.replace("Devanagari", f"{name} script")
     out = out.replace("Hindi", name).replace(f"from the {name} lesson", "from the Hindi lesson")
@@ -199,6 +299,9 @@ def build(mod_name, lang, file):
     folder.mkdir(exist_ok=True)
     (folder / f"{comp}.tsx").write_text(t, encoding="utf-8")
     g = ROOT / "tools/gen_root.py"
+    if not register:  # build_dub: lessons are registered in one go later (parallel translators)
+        print(f"wrote {new_mod}.py and {comp}.tsx (not registered in gen_root.py)")
+        return
     s = g.read_text(encoding="utf-8")
     entry = f'    ("{lid}_{lang}", "{comp}", "{dur}"),\n'
     if entry not in s:
@@ -259,8 +362,113 @@ def english_strings(mod_name):
     return [e if e is not None else "??" for e in out]
 
 
+def spoken_roles(mod_name):
+    """{dump number: role} for every string the voice says (scripts) or that must match a script
+    word for word (point cues, example cues). Everything else is on-screen only."""
+    mod = importlib.import_module(mod_name)
+    hi = hindi_strings(mod_name)
+    num = {}  # value -> dump numbers
+    for i, h in enumerate(hi, 1):
+        num.setdefault(h, []).append(i)
+    scripts = {}  # role -> value
+    scripts["intro"] = mod.INTRO_SCRIPT
+    for p in mod.PAGES:
+        scripts[p["key"]] = p["script"]
+    for q in mod.QUIZZES:
+        scripts[f"{q['key']}_q"], scripts[f"{q['key']}_a"] = q["q_script"], q["a_script"]
+    scripts["outro"] = mod.OUTRO_SCRIPT
+    roles = {}
+    script_no = {}
+    for role, v in scripts.items():
+        for i in num.get(v, []):
+            roles[i] = ("script", role)
+            script_no.setdefault(role, i)
+    # a page's cues sit in its own block of the dump (points, example_cue, then script): between the
+    # previous page's script and this one. The same Hindi text elsewhere (a quiz option, a label) is
+    # on-screen only.
+    lo = 0
+    for p in mod.PAGES:
+        hi_no = script_no[p["key"]]
+        for c in [c for _, c in p["points"]] + [p["example_cue"]]:
+            for i in num.get(c, []):
+                if lo < i < hi_no:
+                    roles.setdefault(i, ("cue", p["key"]))
+        lo = hi_no
+    return roles, script_no
+
+
+def prep(mod_name, lang):
+    """What the translator gets: the spoken lines and cues only, in lesson order, English text,
+    with the terms and numbers each line must keep."""
+    hi = hindi_strings(mod_name)
+    en = english_strings(mod_name)
+    roles, script_no = spoken_roles(mod_name)
+    order = list(script_no)  # lesson order of the clips
+    out = [f"# {mod_name[:-3]} -> {LANGS[lang][0]}. Write '<n>|<translation>' for EVERY numbered line below."]
+    for role in order:
+        n = script_no[role]
+        out.append(f"\n## {role}")
+        out.append(f"{n}|{en[n - 1] if en[n - 1] != '??' else 'HINDI: ' + hi[n - 1]}")
+        cues = [i for i, r in sorted(roles.items()) if r == ("cue", role)]
+        for i in cues:
+            e = en[i - 1] if en[i - 1] != "??" else "HINDI: " + hi[i - 1]
+            out.append(f"{i}|{e}    <- CUE: copy these words exactly from your line {n}")
+        for i in [n] + cues:
+            need = sorted({t for t in TERMS[lang] if term_count(t, hi[i - 1])} | set(LATIN.findall(hi[i - 1])),
+                          key=len, reverse=True)
+            need = [t for t in need if not any(t != u and t in u for u in need)]  # longest only
+            if need or DIGITS.findall(hi[i - 1]):
+                gl = GLOSSARY.get(lang, {})
+                terms = ", ".join(f"{t} (= {' / '.join(gl[t])})" if t in gl else t for t in need)
+                out.append(f"#   {i} keeps: {terms}{'; numbers ' + ' '.join(DIGITS.findall(hi[i - 1])) if DIGITS.findall(hi[i - 1]) else ''}")
+    # spoken strings outside the page/quiz order (repeats): list them too
+    rest = sorted(set(roles) - {script_no[r] for r in order} - {i for i, r in roles.items() if r[0] == "cue"})
+    for i in rest:
+        out.append(f"\n## {roles[i][1]} (same text again)\n{i}|{en[i - 1]}")
+    return "\n".join(out) + "\n"
+
+
+def build_dub(mod_name, lang, file):
+    """build() from a translation of the spoken lines only: on-screen strings (never shown in a dub
+    track) take the English text, or the Hindi line's Latin words/digits where no English was found."""
+    hi = hindi_strings(mod_name)
+    en = english_strings(mod_name)
+    roles, _ = spoken_roles(mod_name)
+    tr = {k: normalize_world(v, lang) for k, v in read_lines(file).items()}
+    errs = [f"line {i} missing" for i in sorted(roles) if i not in tr]
+    errs += [f"line {k} is not a spoken line" for k in tr if k not in roles]
+    if errs:
+        sys.exit("NOT written:\n  " + "\n  ".join(errs))
+    lines = {}
+    for i, h in enumerate(hi, 1):
+        if i in tr:
+            lines[i] = tr[i]
+        elif en[i - 1] != "??":
+            lines[i] = en[i - 1]
+        else:
+            lines[i] = " ".join(LATIN.findall(h) + DIGITS.findall(h)) or "-"
+    # each cue must be words of its own page script (lesson_lib.cue_index, as the lint checks)
+    import lesson_lib
+    _, script_no = spoken_roles(mod_name)
+    cue_errs = []
+    for i, (kind, role) in roles.items():
+        if kind == "cue":
+            try:
+                lesson_lib.cue_index(lines[script_no[role]], lines[i])
+            except ValueError:
+                cue_errs.append(f"{i}: cue not found word for word in line {script_no[role]} ({role}): {lines[i]!r}")
+    if cue_errs:
+        sys.exit("NOT written:\n  " + "\n  ".join(cue_errs))
+    build(mod_name, lang, None, lines=lines, checked=set(roles), register=False)
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "dump":
+    if sys.argv[1] == "prep":
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(prep(sys.argv[2], sys.argv[3]), end="")
+    elif sys.argv[1] == "build_dub":
+        build_dub(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif sys.argv[1] == "dump":
         for i, h in enumerate(hindi_strings(sys.argv[2]), 1):
             print(f"{i}|{h}")
     elif sys.argv[1] == "dump_en":

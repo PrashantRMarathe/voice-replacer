@@ -131,6 +131,86 @@ subtitle line with U+200F so players lay it out right to left (`RTL = {"ar"}`). 
 (`NO_FONT_LOADER`): dub tracks don't draw Arabic on screen; a per-language Arabic render would
 need an RTL caption layout first. ui.ts has an `ar` label set. Zariyah reads close to English
 pace: ~15 long pages per batch came out at 1.14–1.24 and were trimmed.
+World languages (laptop, 27-28 Nov 2026): zh pt id ur ru ja vi sw arz (Egyptian Arabic, code `arz`,
+separate from the MSA `ar` track), female voices zh-CN-Xiaoxiao, pt-BR-Francisca, id-ID-Gadis,
+ur-PK-Uzma, ru-RU-Svetlana, ja-JP-Nanami, vi-VN-HoaiMy, sw-KE-Zuri, ar-EG-Salma. Dub tracks only.
+Only the SPOKEN lines + cues are translated, from the English: `translate_lesson.py prep <x>_hi <lang>`
+-> `out/<lang>_tr/<x>_src.txt`, translation `<x>_<lang>.txt`, `build_dub <x>_hi <lang> <file>` (on-screen
+strings get the English; not registered in gen_root.py). Terms: `tools/lesson_terms_world.py` (voice forms
++ GLOSSARY of local forms zh/ja/ru may write: 改善, ポカヨケ, кайдзен). Style sheets `narration/style_<lang>.md`.
+Each lesson+language: translator agent, then an independent reviewer agent (blind back-translation ->
+`<x>_back.txt`, review `<x>_review.md`). Then `bash scripts/world_dub.sh <lang> <x>` (voice_retry.py ->
+voice_lessons.sh -> fit -> track -> dub_checks.py), `tools/whisper_check.py` (clips; `--track` for the
+final mix), `tools/publish_dub.py <lang> <id>` (Drive; refuses the first 11 codes). New tracks use a
+two-pass mix to exactly -14 LUFS with an oversampled limiter (the first 11 tracks measure -14.7 to -15.4).
+zh/ja: a space after each 。，、 (each clause = one caption word; pronounce.fix drops it for the voice);
+ur voice needs ۔ ؟ ، (Uzma returns no audio for Latin . ?). 18 lessons' music+effects exist here only as
+`out/dub/<Comp>_me.m4a` (scripts/render_me.sh, audio-only, bit-identical): fit_dub uses them, pack can't.
+Status 28 Nov 2026: Poka Yoke done in all 9 (all checks pass, on Drive); the other 25 lessons not started
+(sources prepped in out/<lang>_tr/).
+Status 16 Dec 2026: A3 + Burn Down Chart also done in all 9 (on Drive). Build check: digits must match the
+English (which spells numbers as words), kept-term counts exact, no stray Latin (M -> local script).
+`out/tmp/run_lang.sh <lang> <module> <id>` = world_dub + whisper + publish. Whisper writes spelled numbers
+as digits, so a clip full of numbers (quiz1_a) can score < 0.8 falsely: read the heard text, then publish by hand.
+Cycle Time Study (C), Design Thinking (D), Elimination of Waste (E), FMEA (F) done in all 9 (17 Dec 2026). D: arz/ja/id needed shorter lines (speed); the clip-length check caught a cut-short arz p05. Before publishing, compare each clip with public/audio/<id>_hi/<same>.mp3:
+under ~0.6x means edge-tts cut it short (id p07, ru p02 on C); Whisper can miss this.
+
+### World-language A–Z status (18 Dec 2026, stopped by the user)
+Done in all 9 (zh pt id ur ru ja vi sw arz, on Drive `FFIQ_indic/final/dub/<Comp>_<lang>.m4a/.srt`):
+A3, Burn Down Chart, Cycle Time Study, Design Thinking, Elimination of Waste, FMEA, Jidoka, Kaizen, Poka Yoke.
+Unfinished (everything translated + reviewed; audio voiced unless noted):
+- Gemba (`gb`): vi passed Whisper, only `publish_dub.py vi gb` left.
+- Hancho (`hc`): sw passed Whisper, only `publish_dub.py sw hc` left.
+- Ishikawa (`ik`): ru, ur, id passed Whisper -> publish only; sw, pt need `bash out/tmp/check_pub.sh ishikawa <lang> ik`.
+- Low Cost Automation (`lc`): on Drive zh ur ja pt. vi ru id sw were stopped mid-voicing -> rerun
+  `bash out/tmp/run_lang.sh <lang> low_cost_automation lc`. arz: quiz2_q was 1.150; its line was being
+  shortened when stopped: check `out/arz_tr/low_cost_automation_arz.txt` line for quiz2_q is shorter, rebuild
+  (`translate_lesson.py build_dub low_cost_automation_hi arz <file>`), delete quiz2_q.mp3 in `public/audio/lc_arz/`
+  and `lc_dub_arz/`, rerun run_lang.sh.
+- 18 Dec: zh TERMS Muda/Mura/Muri now voice 穆达/穆拉/穆里 (was 浪费/不均衡/过载, which made "Muda就是浪费"
+  voice as "浪费就是浪费"); the published Elimination of Waste zh still uses the old form.
+- PAUSED by the user 19 Dec 2026. Agents stopped; run_lang.sh runs left going (publish only on pass).
+  Before redoing anything, check Drive and `out/tmp/<module>_<lang>.log` / `_wh.log`.
+  - G, H, I, L: done in all 9 (19 Dec).
+  - M (mm): all 9 translated + reviewed; DONE in all 9 (19 Dec). vi arz ja id were
+    re-voicing after fixes (vi empty clip, arz/ja/id lines shortened for speed).
+  - N (ni): all 9 translated + reviewed; DONE in all 9 (19 Dec). zh pt id ru ja vi sw were voicing.
+  - O (op): all 9 translated + reviewed; all 9 were voicing; on Drive sw vi pt zh. ja FAILED speed: p14 1.179
+    (shorten its line ~7%, delete p14.mp3 in op_ja/ + op_dub_ja/, rerun). arz (1.178) , id (1.205) and ru (1.159) also FAILED on p14: same fix (id ~9%, ru ~5%).
+    p14 has a tight English slot: write it short in every language.
+    ur: Whisper 20/21, quiz1_a heard "ون پوائنٹ" as "1 point" + spelling = false alarm -> publish by hand `publish_dub.py ur op`.
+  - STATUS 22 Dec (handed to a new account). DONE all 9: M..X. ALL Y + Z translations written AND reviewed (PASS, review.md in out/<lang>_tr/). Published: Yamazumi ru pt zh ja; ZeroDefects sw. Voicing jobs (run_lang.sh, detached) were still running for yz ur arz sw and zd zh ur ru ja arz vi -> read last line of out/tmp/{yz,zd}_<lang>.log. Known to fix: yz vi + zd id = WHISPER FAIL -> grep -A2 FAIL out/tmp/<module>_<lang>_wh.log, if false alarm publish by hand (tools/publish_dub.py <lang> <id>); yz id = p14 speed 1.154 -> shorten that line ~6% in out/id_tr/yamazumi_id.txt (+ its cues), build_dub, delete p14.mp3 in public/audio/yz_id/ + yz_dub_id/, rerun run_lang.sh id yamazumi yz; zd pt = 'srt 14: 0.70s on screen' (a cue too short) -> lengthen/merge that cue in out/pt_tr/zero_defects_pt.txt, build_dub, rerun run_lang.sh pt zero_defects zd. When all 18 published: M-Z world done -> commit.
+  - 22 Dec (later): BUG FIXED: lesson say() used an ASCII word boundary, so in vi the term "B"/"C"/"M" matched
+    inside Bạn/Của/Một (voiced "bêạn"). Fixed in all vi/pt/id/sw narration files + translate_lesson.py template.
+    Re-voicing only the changed clips (out/tmp/refix_vi.sh -> refix_vi.log): vi ct gb mm tt yz + pt yz (C/G/M/T vi and
+    Y pt were already on Drive with the bad audio; run_lang republishes on pass). Then refix2.sh: yz id (p14 shortened)
+    + zd pt (cue 'Como?' -> 'Como se faz isso?'). zd id published by hand (digits false alarm).
+  - 22 Dec 2026: WORLD A-Z COMPLETE. All 26 lessons x 9 languages on Drive (Y+Z done). The vi "Bạn" re-voice is
+    republished: vi C G M T Y Z + pt Y. HoaiMy (vi) still drops clips at times (NoAudioReceived): rerun
+    run_lang.sh, it keeps the good clips. Known, left as is: pt voices a sentence-first article "A" as letter "á".
+  - Speed lessons: ja long lines ~0.44x English chars (0.5x+ is too fast); arz ≤0.80x.
+- Not started: Q..Z = qrqc (qr), root_cause (rc),
+  skill_matrix (sk), takt_time (tt), uniform_production (up), value_stream (vs), why_why (ww), x_matrix (xm),
+  yamazumi (yz), zero_defects (zd). Sources are prepped (`out/<lang>_tr/<module>_src.txt`).
+How one lesson is done (per language, all 9 in parallel):
+1. Translator agent: "Follow out/tmp/TRANSLATE.md (translator agent section) with LANG=x, MODULE=y", with the
+   length target: arz ≤0.85x English, id ≤0.95x, sw ≤1.0x, ja tight, others ≤1.05x; zh/ja every clause
+   between 。，、？ 4–20 chars (shorter clauses give subtitles under 0.7 s, longer fail the CJK check).
+2. Separate reviewer agent: TRANSLATE.md "Reviewer agent" section (blind back-translation, measure every line,
+   fix, rebuild until "wrote"). The reviewers regularly catch real errors (wrong prices, reversed meanings).
+3. `bash out/tmp/run_lang.sh <lang> <module> <id>` (background): world_dub -> clip-length check vs the Hindi
+   clips (<0.55x = edge-tts cut it short: delete that mp3 in both `<id>_<lang>/` and `<id>_dub_<lang>/`, rerun)
+   -> Whisper -> publish. "clips over 1.14": shorten that page's main line by ~(speed-1.10)/speed, rebuild,
+   delete the clip in both folders, rerun.
+   WHISPER FAIL: read `out/tmp/<module>_<lang>_wh.log`; false alarms (numbers as digits, zh/ja kanji vs kana or
+   homophones, Urdu ضیاع heard as زیادہ) -> publish by hand: `PYTHONIOENCODING=utf-8 ../.venv/Scripts/python.exe
+   tools/publish_dub.py <lang> <id>`.
+- Whisper needs memory: only one runs at a time (`out/tmp/whisper.lock`; delete the folder if a run was killed).
+  `mkl_malloc: failed to allocate memory` = too many runs at once, not a quality problem.
+  `out/tmp/check_pub.sh <module> <lang> <id>` = the checks + Whisper + publish for an already-voiced track;
+  `wh_pub.sh` = Whisper (retries on memory errors) + publish.
+- Never edit a .sh file while runs are using it (bash reads it as it goes: "unexpected EOF").
+- The 5-hour usage limit stops agents: resume each with SendMessage "continue where you stopped".
 Where the English polish disagreed with its own page numbers, the Hindi polish follows
 the pages (Gemba recap 8, QRQC hook 24, UP recap 6,000, Why-Why hook 21 and recap 50 → 15).
 
@@ -268,3 +348,38 @@ python tools/make_dub.py                             # English dub lessons -> sr
 python tools/run_awake.py bash scripts/render_dub.sh "hi te"   # English videos + language tracks -> final/dub + Drive
 python tools/fit_dub.py all zd hi te                 # one lesson's tracks again (video already rendered)
 ```
+
+## Basic Lean dub (laptop, 11-12 Dec 2026)
+Basic Lean (`bl`, ~42 min, custom scenes) doesn't fit make_dub/translate_lesson, so it has its own
+pipeline `tools/bl_dub.py` (`src` -> `out/bl_tr/bl_src.txt`; `check|voice|track|publish|all <lang>`).
+Translations `out/bl_tr/bl_<lang>.txt` (`key|text`, rules `RULES.md`, reviewer `REVIEW.md`, world
+languages `WORLD.md`); music+effects bed `out/dub/BasicLean_me.m4a` (English comp `BasicLeanME`:
+no captions, no voice). 20 languages: hi ta te mr kn bn ml es fr de ar zh pt id ur ru ja vi sw arz,
+all female voices, all clips <= 1.14 (13 lines were shortened). edge-tts retries with back-off.
+Vietnamese: HoaiMy refuses many sentences (NoAudioReceived, 11-12 Dec 2026); the user chose
+female-only with gaps: `SKIP_OK = {"vi"}` voices refused clips sentence by sentence and leaves a
+refused sentence as 1 s of silence (159/598 silent, 11 whole clips). Retry later with
+`voice vi --force`, then `track vi` (lists "silent clip"), `publish vi`.
+Delivery (user's choice, 12 Dec 2026): ONE video, `tools/bl_pack.sh` -> `final/dub/BasicLean.mp4`
++ Drive `FFIQ_indic/final/dub/`: clean picture (`../course_video/out/basic-lean-clean.mp4`, render
+of BasicLeanME) + 21 audio + 21 soft subtitle tracks, English first and default (English audio taken
+from `../course_video/out/basic-lean.mp4`, English SRT `BasicLean.srt`). Separate
+`BasicLean_<lang>.m4a/.srt` also on Drive. Station layout fix 12 Dec: `plant.tsx` spacing 175
+(box E sat outside the panel), p01 VALUE label moved.
+Fixes 12-14 Dec 2026: term matching used ASCII lookarounds, so a short term (letter "C", "M", "B")
+fired inside accented words ("Büro" -> "beüro", "Kanban" -> "cêánban"); now the lookarounds cover
+Latin-extended letters too (other scripts still match: وKanban, 防错Poka). es/fr/de/pt/vi clips
+re-voiced. Kiran is voiced "Keeran" in English (k1-k3 re-cloned; timeline +0.4 s, all tracks remixed).
+Final: one `BasicLean.mp4` (1.4 GB, 21 audio + 21 subtitles); Vietnamese still has 13 silent clips.
+Where everything is (15 Dec 2026):
+- Deliverable: Drive `FFIQ_indic/final/dub/BasicLean.mp4` (= local `final/dub/BasicLean.mp4`): clean picture,
+  21 audio + 21 soft subtitle tracks, English default. Order: en, hi ta te mr kn bn ml, es fr de ar zh pt id
+  ur ru ja vi sw arz. Per-language `BasicLean_<lang>.m4a/.srt` beside it.
+- Old English burned-subtitle video `FFIQ_voice/final/BasicLean.mp4` is superseded (old box layout, old Kiran).
+- Local: clean picture `../course_video/out/basic-lean-clean.mp4`; tracks `out/dub/`; translations
+  `out/bl_tr/`; clips `out/bl_dub/<lang>/` (`en/` = copies of the English F5 clips); checks
+  `tools/bl_terms_check.py`, `tools/bl_en_check.py` -> `out/whisper/` (Whisper small can't read the Indian
+  scripts: their scores are meaningless).
+- Rebuild after any change: `bl_dub.py track <lang>` -> `publish <lang>` -> `bash tools/bl_pack.sh`.
+  If the English timeline changes (re-clone/import), render BasicLeanME again, take its audio as
+  `out/dub/BasicLean_me.m4a`, refresh `out/bl_dub/en/`, re-track all 21, `npm run srt -- bl` -> `BasicLean_en.srt`.
