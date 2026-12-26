@@ -11,7 +11,8 @@ This repository holds three things:
 **Making a new video?** The standard is the *film lesson*: full-screen drawn scenes timed to the spoken words, like
 The Concorde Lesson. Follow **`course_video/docs/FILM_LESSON_GUIDE.md`** from top to bottom. It covers setting up a
 new computer, the facts, script, scenes, voice, sound, render, checks and languages, and has a small complete
-lesson (id `st`) to copy. Older A-Z page lessons: `course_video/docs/PLAYBOOK.md`.
+lesson (id `st`) to copy. For the pictures, and for remaking an older lesson with its own voice, add
+**`course_video/docs/FILM_REMAKE_GUIDE.md`**: living people, one moving camera, hardly any text, like the Poka Yoke film (example `stlive`). Older A-Z page lessons: `course_video/docs/PLAYBOOK.md`.
 
 ## Rules that always hold
 - **This repository is public.** No voice files, finished videos, private data or keys. Scripts and scenes of a new

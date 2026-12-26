@@ -10,8 +10,10 @@ const norm = (s) => s.toLowerCase().replace(/[^a-z0-9']/g, "");
 export const load = (id) => {
   if (!id) { console.error("give the lesson id, e.g. st"); process.exit(1); }
   const dir = `src/lessons/${id}`, cfg = json(`${dir}/film.json`);
-  const pages = json(`${dir}/content.json`).pages, words = json(`src/captions/${id}/words.json`);
-  const plan = planLesson({ id, timings: json(`${dir}/timings.json`), pages, quizzes: json(`${dir}/quizzes.json`).quizzes, words }, 30);
+  // a remake ("data": "pk" in film.json) has new pictures, but the texts, voice and timing of an older lesson
+  const from = cfg.data ?? id, data = `src/lessons/${from}`;
+  const pages = json(`${data}/content.json`).pages, words = json(`src/captions/${from}/words.json`);
+  const plan = planLesson({ id, timings: json(`${data}/timings.json`), pages, quizzes: json(`${data}/quizzes.json`).quizzes, words }, 30);
   // second at which `phrase` is spoken in a clip
   const cue = (key, phrase) => { const w = words[key], p = phrase.split(/\s+/).map(norm).filter(Boolean); for (let i = 0; i + p.length <= w.length; i++) if (p.every((x, j) => norm(w[i + j].w) === x)) return w[i].s; };
   // every c("...") in the scenes. A scene is `const S01: ...` (page p01), `const Opening: ...` or `const Ending: ...` in part*.tsx
@@ -36,7 +38,7 @@ const LIMIT = +(process.env.STILL_SECONDS ?? 25);   // slower computer: STILL_SE
 export const stills = async (cfg, jobs, { port = 4017, tabs = 6, quality = 82 } = {}) => {
   const { bundle } = await import("@remotion/bundler");
   const { renderStill, selectComposition, openBrowser, makeCancelSignal } = await import("@remotion/renderer");
-  const serveUrl = await bundle({ entryPoint: join(ROOT, "src", "index.ts") });
+  const serveUrl = await bundle({ entryPoint: join(ROOT, cfg.entry ?? "src/index.ts") });
   const browser = await openBrowser("chrome");
   const composition = await selectComposition({ serveUrl, id: cfg.comp, port, puppeteerInstance: browser, timeoutInMilliseconds: 120000 });
   let n = process.pid % 700;   // every try gets its own port: a cancelled one lets go of its port late

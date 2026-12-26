@@ -4,6 +4,9 @@ How we made *The Concorde Lesson*: a 39-minute animated film about one true even
 cloned voice. The owner's verdict: "this was the best", so **this is the standard for new videos**.
 Follow this page from top to bottom and you get the same result on another computer, with another account.
 
+**For the pictures also read `FILM_REMAKE_GUIDE.md`:** the newer, livelier way of drawing (Poka Yoke film), and how to give an
+older lesson new pictures while its voice stays.
+
 Everything here was measured on the real job (December 2026). Where something is only an idea, it says so.
 
 **Contents:** [1 What it is](#1-what-a-film-lesson-is) · [2 New computer](#2-setting-up-a-new-computer) ·
@@ -70,7 +73,7 @@ pip install edge-tts==7.3.1 numpy pillow
 python -m venv ../.venv && ../.venv/Scripts/python -m pip install faster-whisper   # the listening check
 
 # sound files are not in git: make them again (always the same result)
-python narration/make_music.py && python narration/make_demo_sfx.py && python narration/make_film_sfx.py
+python narration/make_music.py && python narration/make_demo_sfx.py && python narration/make_film_sfx.py && python narration/make_filmkit_sfx.py
 ```
 
 ### Prove that it works

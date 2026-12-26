@@ -7,7 +7,9 @@
   mix [--bed]       voice + music + effects -> out/<id>/sound.wav ; --bed = no voice -> bed.wav (under other languages)
   master            sound.wav -> sound_master.wav at -14 LUFS
 
-<id> is the folder in src/lessons/ with a film.json: {"id", "comp", "module"}. FFIQ_VOICE_DIR = another Drive folder."""
+<id> is the folder in src/lessons/ with a film.json: {"id", "comp", "module"}. FFIQ_VOICE_DIR = another Drive folder.
+Also in film.json: "data" = a remake, it takes texts, voice and timing of that lesson (only mix and master work then);
+"audio" = its voice folder in public/audio/, if that is not "data"; "dip": true = effects go 8 dB under the voice while it speaks."""
 import asyncio, importlib, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -89,10 +91,10 @@ def import_voice(M, O, only_check):
 
 
 # ---------- sound ----------
-def mix(M, O, bed):
+def mix(M, O, bed, cfg):
     """The renderer lists every sound (scripts/list_sounds.mjs) in seconds; letting it mix them takes over 1.5 h for 40 minutes."""
     import numpy as np
-    plan = json.loads((O / "plan.json").read_text()); total = plan["total"]; ev = {}; pre = f"{M.ID}/"
+    plan = json.loads((O / "plan.json").read_text()); total = plan["total"]; ev = {}; pre = f"{cfg.get('audio', M.ID)}/"
     files = sorted(O.glob("sounds_*.json")); assert files, "no sounds_*.json: render.sh <id> sound"
     for f in files:
         d = json.loads(f.read_text()); assert d["frames"] == total, (f.name, d["frames"], total); every = d.get("every", 20)
@@ -107,27 +109,31 @@ def mix(M, O, bed):
             raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(R / "public/audio" / f), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
             cache[f] = np.frombuffer(raw, np.float32).reshape(-1, 2)
         return cache[f]
-    n = total * SR // FPS; out = np.zeros((n, 2), np.float32); vo = np.zeros((n, 2), np.float32); voice = 0
+    n = total * SR // FPS; out = np.zeros((n, 2), np.float32); vo = np.zeros((n, 2), np.float32); voice = 0; dip = cfg.get("dip"); fx = np.zeros((n, 2), np.float32) if dip else out
     # looping music is listed once per loop: lay it down ONCE (else it stacks up louder than the voice). It fades in over ~6 s, so each repeat starts 6 s early
     m = load("music.mp3"); b = np.zeros((n, 2), np.float32)
     for i in range(0, n, len(m) - 6 * SR): k = min(len(m), n - i); b[i:i + k] += m[:k]
     t = np.arange(n, dtype=np.float64) * FPS / SR
     out += b * (0.07 * np.interp(t, [0, 60, total - 90, total], [0, 1, 1, 0]))[:, None].astype(np.float32); del t, b
     for (f, st), e in sorted(ev.items(), key=lambda x: x[0][1]):
-        if f == "music.mp3" or (bed and f.startswith(pre)): continue
+        if f == "music.mp3" or (bed and not dip and f.startswith(pre)): continue
         a = load(f); i = st * SR // FPS; end = min(x for x in starts if x > st); lim = min(len(a), n - i, (end - st) * SR // FPS)
         if f.startswith(pre):
-            assert lim == len(a), ("voice clip cut", f); voice += 1; cache.pop(f); vo[i:i + lim] += a * e["volume"]; continue
+            assert lim > len(a) - SR // 10, ("voice clip cut", f); voice += 1; cache.pop(f); vo[i:i + lim] += a[:lim] * e["volume"]; continue   # mp3 files end with a little padding
         lim = min(lim, (e["last"] - st + every) * SR // FPS)   # it stops where its scene stops it
         seg = a[:lim] * e["volume"]
         if lim < len(a): k = min(lim, int(0.08 * SR)); seg[-k:] *= np.linspace(1, 0, k, dtype=np.float32)[:, None]
-        out[i:i + lim] += seg
+        fx[i:i + lim] += seg
+    if dip:   # an effect that comes close to the voice goes down to 8 dB under it, smoothly, per 0.2 s (also in bed.wav: the other languages speak at the same moments)
+        w = SR // 5; q = n // w; lv = lambda x: 10 * np.log10((x[:q * w].reshape(-1, w * 2) ** 2).mean(1) + 1e-12); V, X = lv(vo), lv(fx)
+        cut = np.where(V > np.percentile(V, 90) - 12, np.clip(X - V + 8, 0, 12), 0); p = np.pad(cut, 1); cut = np.maximum(np.maximum(p[:-2], p[2:]) * .7, cut)
+        fx *= (10 ** (-np.interp(np.arange(n), (np.arange(q) + .5) * w, cut) / 20))[:, None].astype(np.float32); out += fx; print(f"effects dipped under the voice for {(cut > .5).sum() / 5:.0f} s")
     if not bed:   # is the voice clearly on top, on every page?
         w = SR * 2 // 5; db = lambda x: 10 * np.log10((x[:n // w * w].reshape(-1, w * 2) ** 2).mean(1) + 1e-12); V, B = db(vo), db(out); on = V > np.percentile(V, 90) - 12
         low = [(b["key"], round(float(d), 1)) for b in plan["blocks"] for s in [slice(b["start"] * SR // FPS // w, (b["start"] + b["dur"]) * SR // FPS // w)] if on[s].any() and (d := np.median((V - B)[s][on[s]])) < 5]
         print(f"voice over background: middle {np.median((V - B)[on]):.1f} dB, quietest tenth {np.percentile((V - B)[on], 10):.1f} dB"); assert not low, ("background too loud on", low)
         out += vo
-    peak = float(np.abs(out).max()); print(f"{len(ev)} sounds, {voice} voice clips, peak {peak:.3f}, {n / SR:.2f} s"); assert peak < 1 and voice == (0 if bed else len(want))
+    peak = float(np.abs(out).max()); print(f"{len(ev)} sounds, {voice} voice clips, peak {peak:.3f}, {n / SR:.2f} s"); assert peak < 1 and voice == (0 if bed and not dip else len(want))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-i", "-", "-c:a", "pcm_s24le", str(O / ("bed.wav" if bed else "sound.wav"))], input=out.tobytes(), check=True)
 
 
@@ -150,11 +156,12 @@ def master(M, O):
 if __name__ == "__main__":
     if len(sys.argv) < 3: sys.exit(__doc__)
     i, cmd, *rest = sys.argv[1:]; cfg = json.loads((R / f"src/lessons/{i}/film.json").read_text(encoding="utf-8"))
-    M = importlib.import_module(cfg["module"]); assert M.ID == i, (M.ID, i); O = R / "out" / i; O.mkdir(parents=True, exist_ok=True)
+    M = importlib.import_module(cfg["module"]); assert M.ID == cfg.get("data", i), (M.ID, i); O = R / "out" / i; O.mkdir(parents=True, exist_ok=True)
+    if "data" in cfg and cmd in ("temp", "queue", "import"): sys.exit(f"{i} is a remake: its voice is the voice of {cfg['data']}. Make or import it there.")
     if cmd == "check": check(M, O)
     elif cmd == "temp": temp(M, O, rest)
     elif cmd == "queue": queue(M, O, "--all" in rest)
     elif cmd == "import": import_voice(M, O, "--check" in rest)
-    elif cmd == "mix": mix(M, O, "--bed" in rest)
+    elif cmd == "mix": mix(M, O, "--bed" in rest, cfg)
     elif cmd == "master": master(M, O)
     else: sys.exit(__doc__)

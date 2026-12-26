@@ -1,0 +1,10 @@
+{
+  "id": "stlive",
+  "data": "st",
+  "entry": "src/lessons/stlive/StarterLive.tsx",
+  "comp": "StarterLive",
+  "module": "film_starter",
+  "names": "Mina, café",
+  "wide": [],
+  "dip": true
+}

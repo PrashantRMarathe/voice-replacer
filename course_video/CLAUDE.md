@@ -9,6 +9,8 @@ standard and checks) and `docs/AUTOMATION.md` (the Google Drive pipeline).
 to the spoken words, like The Concorde Lesson). Tools: `scripts/film/`, `narration/film.py`; copy the starter
 lesson `st` (`src/lessons/st/`, `narration/film_starter.py`). The rules below still hold, except: film lessons draw
 no subtitles, have no `...Dub` twin, and don't go through `watch_drive.py`.
+**Pictures, and remakes of older lessons with their own voice: `docs/FILM_REMAKE_GUIDE.md`** (living people, one moving camera,
+hardly any text, like the Poka Yoke film). Drawing kit `src/lessons/filmkit/`; copy the example `src/lessons/stlive/`.
 
 ## What this is
 Code-driven animated explainer videos: dark navy + teal style, the user's
@@ -91,6 +93,7 @@ lesson; use `renderBlock` for a custom scene.
   T TAKT Time, U Uniform Production, V VSM, W Why-Why, X X-Matrix, Y Yamazumi,
   Z Zero Defects): name each lesson by its letter's term.
 - `StarterFilm` (id `st`): 2-minute film lesson to copy (`docs/FILM_LESSON_GUIDE.md`)
+- `StarterLive` (id `stlive`): the same 2 minutes as a living film, with its own entry file, not in `Root.tsx` (`docs/FILM_REMAKE_GUIDE.md`)
 - `EightWastes` / `EightWastesDub`: short hand-built lesson
 - `FullEightWastes`: full ~9-min 8 Wastes lesson
 - `CharacterSample`: character demo

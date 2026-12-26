@@ -5,8 +5,8 @@ import json, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor as Pool
 from pathlib import Path
 import numpy as np
-R = Path(__file__).resolve().parents[2]; I = sys.argv[1]; O = R / "out" / I; (O / "qc").mkdir(parents=True, exist_ok=True)
-V = sys.argv[2] if len(sys.argv) > 2 else str(R / f"out/{json.loads((R / f'src/lessons/{I}/film.json').read_text())['comp']}.mp4")
+R = Path(__file__).resolve().parents[2]; I = sys.argv[1]; CFG = json.loads((R / f"src/lessons/{I}/film.json").read_text()); VOICE = R / "public/audio" / CFG.get("audio", CFG.get("data", I)); O = R / "out" / I; (O / "qc").mkdir(parents=True, exist_ok=True)
+V = sys.argv[2] if len(sys.argv) > 2 else str(R / f"out/{CFG['comp']}.mp4")
 P = json.loads((O / "plan.json").read_text()); T = P["total"]; D = T / 30; N = 6; ok = True
 ff = lambda *a: subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *a], capture_output=True, text=True, errors="replace").stderr
 raw = lambda *a: subprocess.run(["ffmpeg", "-v", "error", *a, "-"], capture_output=True, check=True).stdout
@@ -28,7 +28,7 @@ def sound():
     e = ff("-i", V, "-vn", "-af", "silencedetect=n=-50dB:d=1.5,ebur128=peak=true:framelog=quiet", "-f", "null", "-")
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", e)[-1]), float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", e)[-1]), re.findall(r"silence_start: ([\d.]+)", e)
 def clip(c):   # where does this clip really play?
-    st = c[1] / 30; ref = pcm(R / f"public/audio/{I}/{c[0]}.mp3")[: 8000 * 6]; mix = full[int((st - 0.5) * 8000) if st > 0.5 else 0:][: len(ref) + 8000]
+    st = c[1] / 30; ref = pcm(VOICE / f"{c[0]}.mp3")[: 8000 * 6]; mix = full[int((st - 0.5) * 8000) if st > 0.5 else 0:][: len(ref) + 8000]
     k = len(ref) + len(mix); x = np.fft.irfft(np.fft.rfft(mix, k) * np.conj(np.fft.rfft(ref, k)), k)[: 8001]
     return c[0], (int(np.argmax(np.abs(x))) / 8000 - min(st, 0.5)) * 1000
 full = pcm(V); clips = [(c["key"], b["start"] + c["from"]) for b in P["blocks"] for c in b["clips"]]

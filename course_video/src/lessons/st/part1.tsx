@@ -9,7 +9,7 @@ import { Icon, Lens, Person, HAIR, Pill, Room, Tag } from "../cc/kit";
 // Names matter: S01 = page p01, S02 = p02 ..., Opening, Ending (scripts/film checks every c("...") against the script).
 
 // ---------- a chair (origin = the floor between its feet) ----------
-const Chair: React.FC<{ x: number; y: number; s?: number; rock?: number; broken?: number; feet?: number; tag?: number }> = ({ x, y, s = 1, rock = 0, broken = 0, feet = 0, tag = 0 }) => (
+export const Chair: React.FC<{ x: number; y: number; s?: number; rock?: number; broken?: number; feet?: number; tag?: number }> = ({ x, y, s = 1, rock = 0, broken = 0, feet = 0, tag = 0 }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <ellipse cx={0} cy={2} rx={120} ry={9} fill={C.bgGradientBottom} opacity={0.6} />
     {/* the front leg lies on the floor once it has given way */}
@@ -24,7 +24,7 @@ const Chair: React.FC<{ x: number; y: number; s?: number; rock?: number; broken?
   </g>
 );
 // ---------- a screw, head up ----------
-const Screw: React.FC<{ x: number; y: number; s: number; turn?: number; out?: number }> = ({ x, y, s, turn = 0, out = 0 }) => (
+export const Screw: React.FC<{ x: number; y: number; s: number; turn?: number; out?: number }> = ({ x, y, s, turn = 0, out = 0 }) => (
   <g transform={`translate(${x} ${y - out}) scale(${s})`}>
     <path d="M -13 0 H 13 V 92 L 0 116 L -13 92 Z" fill={K.steel} />
     {Array.from({ length: 7 }, (_, i) => <path key={i} d={`M -17 ${20 + i * 12} L 17 ${13 + i * 12}`} stroke={K.hull} strokeWidth={5} strokeLinecap="round" />)}

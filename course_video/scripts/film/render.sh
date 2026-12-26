@@ -6,12 +6,13 @@
 #   bash scripts/film/render.sh <id> picture             the picture, muted, in small pieces; run it again after a crash: finished pieces are kept
 #   bash scripts/film/render.sh <id> join                picture + sound -> out/<Comp>.mp4 ; clean picture -> out/<id>/picture.mp4
 #   bash scripts/film/render.sh <id> check               scripts/film/qc.py
-#   bash scripts/film/render.sh <id> patch 10:47 27:02   after a small fix in a scene: render only the pieces with these moments, join, check
+#   bash scripts/film/render.sh <id> patch 10:47 p07      after a small fix in a scene: render only the pieces with these moments or pages, join, check
 # Settings: WORKERS=4 pieces at a time (2 if the PC is busy or weak), GL=angle (graphics chip; on Linux without one: GL=swangle), PIECE=frames in a piece (3000; short films: a quarter).
 set -e
 cd "$(dirname "$0")/../.."
 ID=$1; STEP=$2; shift 2 || { sed -n '2,11p' "$0"; exit 1; }
-COMP=$(node -p "require('./src/lessons/$ID/film.json').comp"); O=out/$ID; B=$O/bundle; P=$O/pieces; W=${WORKERS:-4}; GL=${GL:-angle}
+cfg() { node -p "const c=require('./src/lessons/$ID/film.json'); $1"; }
+COMP=$(cfg c.comp); ENTRY=$(cfg "c.entry||''"); DATA=$(cfg "c.data||c.id"); O=out/$ID; B=$O/bundle; P=$O/pieces; W=${WORKERS:-4}; GL=${GL:-angle}
 NODE="node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON"
 total() { node -p "require('./$O/plan.json').total"; }
 size() { [ -n "$PIECE" ] && { echo $PIECE; return; }; local T=$(total); [ $T -lt 12000 ] && echo $(((T+3)/4)) || echo 3000; }
@@ -24,7 +25,7 @@ bundle() {
   mkdir -p $O; rm -rf $B
   # a new computer: fetch the browser that draws the pictures once, before parallel parts all try to
   npx remotion browser ensure > $O/browser.log 2>&1 || { tail -n 5 $O/browser.log; echo "NO BROWSER: internet connection?"; exit 1; }
-  npx remotion bundle --out-dir=$B > $O/bundle.log 2>&1 || { tail -n 5 $O/bundle.log; exit 1; }; echo "bundle ok $(date +%T)"
+  npx remotion bundle $ENTRY --out-dir=$B > $O/bundle.log 2>&1 || { tail -n 5 $O/bundle.log; exit 1; }; echo "bundle ok $(date +%T)"
 }
 
 sound() {
@@ -43,7 +44,7 @@ piece() { # first last port
   done; tail -n 5 $f.log; return 1
 }
 picture() {
-  local T=$(total) N=$(size) p=(); local now="$(md5sum < src/lessons/$ID/timings.json) $N"; mkdir -p $P
+  local T=$(total) N=$(size) p=(); local now="$(md5sum < src/lessons/$DATA/timings.json) $N"; mkdir -p $P
   # another voice timing moves every frame, another size moves every cut: pieces made before are useless
   [ "$(cat $P/timing.txt 2>/dev/null)" = "$now" ] || { rm -f $P/piece_*; echo "$now" > $P/timing.txt; }
   local n=$(((T+N-1)/N))
@@ -61,7 +62,9 @@ join() {
 check() { python scripts/film/qc.py $ID; }
 patch() {
   local N=$(size)
-  for t in "$@"; do f=$(echo $t | awk -F: '{print NF==2 ? int(($1*60+$2)*30) : int($1)}'); a=$((f/N*N)); echo "$t = frame $f"; rm -f $P/piece_$(printf %06d $a)_*.mp4; done
+  local n=(); for t in "$@"; do   # a page name = every piece this page is in
+    [[ $t == *:* || $t =~ ^[0-9]+$ ]] && n+=($t) || n+=($(node -p "const b=require('./$O/plan.json').blocks.find(b=>b.key==='$t'); if(!b) throw 'no page $t'; const r=[]; for(let f=Math.floor(b.start/$N)*$N; f<b.start+b.dur; f+=$N) r.push(Math.max(f,b.start)); r.join(' ')")); done
+  for t in "${n[@]}"; do f=$(echo $t | awk -F: '{print NF==2 ? int(($1*60+$2)*30) : int($1)}'); a=$((f/N*N)); echo "$t = frame $f"; rm -f $P/piece_$(printf %06d $a)_*.mp4; done
   bundle; picture; join; check
 }
 case $STEP in
