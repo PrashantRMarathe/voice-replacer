@@ -20,6 +20,7 @@ lesson (id `st`) to copy. For the pictures, and for remaking an older lesson wit
 - English first: the owner approves the English video before any other language is made.
 - English uses the owner's cloned voice (`course_video/docs/VOICE.md`); other languages use Microsoft voices.
   Every voice is female.
+- **Never draw subtitles on a video** (owner, 26 Dec 2026). They are a separate `.srt` file.
 - Never use someone else's footage, text or drawings. Facts come from the primary source and are checked before voicing.
 - Check your own work (sound, picture, facts, languages) before you say it is done. The owner can't check other languages.
 - Answer the owner in short, plain words.

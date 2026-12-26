@@ -15,7 +15,8 @@ New computer or new account: do section 2 of `FILM_LESSON_GUIDE.md` first (progr
 
 **Contents:** [1 What changed](#1-what-makes-this-style) · [2 The job](#2-a-remake-step-by-step) · [3 The kit](#3-the-drawing-kit) ·
 [4 A scene](#4-how-to-build-a-scene) · [5 Checks](#5-checks) · [6 Mistakes](#6-mistakes-we-made-so-you-dont) ·
-[7 Better next time](#7-how-to-make-the-next-one-better) · [8 Starter prompt](#8-starter-prompt-for-a-new-chat)
+[7 Better next time](#7-how-to-make-the-next-one-better) · [8 A–Z work list](#8-the-az-work-list) ·
+[9 Starter prompt](#9-starter-prompt-for-a-new-chat)
 
 ---
 
@@ -38,8 +39,9 @@ spoken at the same moment. Only the picture and the quiet background sound are n
 ### The owner's choices
 1. Text on the screen: as little as possible. Movement and faces instead.
 2. Same voice, same words, same timing in a remake. Never overwrite the old video: the new one is a separate file.
-3. No subtitles in the picture for film lessons (`FILM_LESSON_GUIDE.md`). The first Poka Yoke film still has them, like the
-   old lesson; the owner has not said yet which is better. One switch: `CAPTIONS` in the lesson's main file.
+3. **Never draw subtitles on the video.** Not in one line, not in any other way (owner, 26 December 2026). Keep `CAPTIONS = false`
+   in the lesson's main file; `render.sh` writes the subtitles as a separate `.srt` file. The first Poka Yoke video was
+   rendered before this rule and still shows them: don't copy that.
 4. One lesson first. The owner watches it and decides about the next ones.
 
 ---
@@ -91,15 +93,16 @@ Drawing is most of the work. For Poka Yoke, rendering the 12 minutes took about 
 | `dip` | effects go 8 dB under the voice while it speaks |
 
 ### The voice clips
-They are not in git (public repository). Look for them in this order:
+They are not in git (public repository). With the owner's Drive on the computer, one command gets them back:
 
-1. `public/audio/<old id>/` on the computer that made the lesson.
-2. The recordings on the owner's Drive: `FFIQ_voice/output/<module>/`. Import them with
-   `python narration/import_clones.py <module> "<that folder>"`. **Then look at `git diff`:** if `timings.json` or `words.json`
-   changed, the video on Drive was made from other clips. Restore the two files and use way 3.
-3. Cut them out of the old **voice-only** video (`<Lesson>Dub.mp4`):
-   `python scripts/film/voice_from_video.py <id> <Dub.mp4> <old video.mp4>`. It finds every clip by listening, and says so when
-   a page was voiced again later. Take those from way 2.
+```bash
+python scripts/film/voice_clips.py <old id> --check     # only looks
+python scripts/film/voice_clips.py <old id>             # writes public/audio/<old id>/
+```
+
+A page was often recorded more than once. The tool compares every recording on Drive (`FFIQ_voice/output/`, also `_archive/`) with the
+finished video, takes the one that is really heard there, and puts it at exactly the same moment. All 21 clips must be found.
+**Don't use `import_clones.py` for this:** it would change the timing, and the other languages would no longer fit.
 
 ---
 
@@ -175,6 +178,7 @@ Open `src/lessons/stlive/part1.tsx` next to this. Every scene has the same four 
 |---|---|---|
 | Cues | `node scripts/film/sheets.mjs <id>` | words that are not in the script |
 | Movements | `node scripts/film/moves.mjs <id>` | crashes; movements that run backwards because two cues are too close. Whole lesson in seconds |
+| No subtitles | look at the lower edge of a few finished pictures | text lines drawn on the video. There must be none |
 | **Look** | `node scripts/film/sheets.mjs <id> p03`, or one moment: `p03@250` | everything a tool can't see |
 | Finished file | `bash scripts/film/render.sh <id> check` | length, black, frozen, flashes, loudness, each voice clip on time. Must say `ALL GOOD` |
 | Jumps | `python scripts/film/jumps.py <id>` | a hand, box or camera that moves in one frame. Look at `out/<id>/qc/*_jumps.jpg`; blinking lamps and counters are fine |
@@ -220,11 +224,59 @@ Ideas, not tested yet. Try one or two per lesson and write here what the owner s
 
 ---
 
-## 8. Starter prompt for a new chat
+## 8. The A–Z work list
+
+The owner wants all 26 lessons like the Poka Yoke film. **Do them one at a time, starting with A,** and let the owner watch each one.
+Tick a lesson off here and push the guide when the owner has said yes, so that the next chat or computer knows where to go on.
+
+| | Lesson (`comp` of the old video) | `data` | `module` | Film |
+|---|---|---|---|---|
+| A | A3ProblemSolving | `a3` | `a3_problem_solving` |  |
+| B | BurnDownChart | `bd` | `burn_down_chart` |  |
+| C | CycleTimeStudy | `ct` | `cycle_time_study` |  |
+| D | DesignThinking | `dt` | `design_thinking` |  |
+| E | EliminationOfWaste | `ew` | `elimination_of_waste` |  |
+| F | FMEA | `fm` | `fmea` |  |
+| G | Gemba | `gb` | `gemba` |  |
+| H | Hancho | `hc` | `hancho` |  |
+| I | Ishikawa | `ik` | `ishikawa` |  |
+| J | Jidoka | `jd` | `jidoka` |  |
+| K | Kaizen | `kz` | `kaizen` |  |
+| L | LowCostAutomation | `lc` | `low_cost_automation` |  |
+| M | MudaMuraMuri | `mm` | `muda_mura_muri` |  |
+| N | NextInspection | `ni` | `next_inspection` |  |
+| O | OnePointLesson | `op` | `one_point_lesson` |  |
+| P | PokaYoke | `pk` | `poka_yoke` | **done**, approved: `src/lessons/pkfilm/` |
+| Q | QRQC | `qr` | `qrqc` |  |
+| R | RootCauseAnalysis | `rc` | `root_cause` |  |
+| S | SkillMatrix | `sk` | `skill_matrix` |  |
+| T | TaktTime | `tt` | `takt_time` |  |
+| U | UniformProduction | `up` | `uniform_production` |  |
+| V | ValueStreamMapping | `vs` | `value_stream` |  |
+| W | WhyWhy | `ww` | `why_why` |  |
+| X | XMatrix | `xm` | `x_matrix` |  |
+| Y | Yamazumi | `yz` | `yamazumi` |  |
+| Z | ZeroDefects | `zd` | `zero_defects` |  |
+
+- Name of a remake: the old id + `film` (`a3film`), folder `src/lessons/a3film/`, `comp` for example `A3Film`.
+- Read the old lesson first: `narration/<module>.py`. Its characters, product and numbers must stay the same, because the voice names them.
+- **The best example is the Poka Yoke film**, `src/lessons/pkfilm/`: read `full.tsx`, then `a.tsx`, `b.tsx`, `c.tsx` next to the finished video.
+  It is older than `stlive`: its scenes are called `P01`, `Open2` … and `sheets.mjs` finds no cues there. Copy the *structure* from `stlive`
+  and the *ideas* from Poka Yoke. `scenes.tsx` and `PokaYokeFilm.tsx` are the first sample, not the final film.
+- Voice clips: checked on 26 December 2026. all 26 lessons can be restored. 25 of them straight from the owner's Drive.
+  Y (Yamazumi) also needs an early version of this project. Run from `course_video/`:
+  `mkdir -p out/yz_old && git -C .. archive fb42f5c course_video/public/audio/yz | tar -x -C out/yz_old`, then
+  `python scripts/film/voice_clips.py yz --from out/yz_old/course_video/public/audio/yz`.
+- This repository is public. The owner allowed the scenes of the Poka Yoke film here. **Ask before publishing the scenes of another lesson.**
+- The other languages: the voice tracks stay valid because every word keeps its moment. `sync.py` must say `SAME MOMENTS`.
+
+---
+
+## 9. Starter prompt for a new chat
 
 > Read `CLAUDE.md`, then `course_video/docs/FILM_REMAKE_GUIDE.md` and `FILM_LESSON_GUIDE.md`, and follow them exactly. First set up this
 > computer and build the example `stlive` until it says ALL GOOD. Then remake the lesson **<LESSON>** as a living film, in the
-> style and quality of the Poka Yoke film or better: same voice, same words, same timing, as little text as possible. Draw one page first
+> style and quality of the Poka Yoke film or better: same voice, same words, same timing, as little text as possible, no subtitles drawn on the video. Draw one page first
 > and show it to me as a short video before you draw the rest. Look at your own pictures and run every check in section 5. Give me the
 > finished video as a new file, don't overwrite anything, and wait for my yes before you start another lesson. Answer me in
 > short, plain words.

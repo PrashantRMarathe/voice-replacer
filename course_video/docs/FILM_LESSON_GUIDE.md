@@ -41,7 +41,7 @@ Don't ask about these again. Change them only when the owner says so.
 
 1. **English first.** The owner watches the English video and says yes. Only then start other languages.
 2. English = the owner's cloned voice, made in Colab. Other languages = Microsoft voices. **Every voice is female.**
-3. No subtitles drawn in the picture.
+3. **Never draw subtitles on the video**, not even one line. Only a separate `.srt`.
 4. Loudness −14 LUFS. No voice read faster than 1.14×.
 5. One video file with every language inside: 21 voices and 21 subtitle tracks, English first.
 6. Short answers in plain words. The owner can't judge other languages, so the checks are your job.

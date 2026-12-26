@@ -40,7 +40,8 @@ characters (a female guide host + PPE factory workers). 1920×1080, 30 fps.
    (`narration/make_demo_sfx.py`), then the render is normalised to −14 LUFS.
    The **`...Dub` composition stays pure voice-only** (no music, no SFX): its
    audio is the clean narration stem used for dubbing (`DUB_WORKFLOW.md`).
-5. **Captions: one line at a time, NO per-word highlight.** `Captions.tsx` shows
+5. **New videos: no subtitles drawn on the picture** (owner, 26 Dec 2026); a separate `.srt`. Only for the older A–Z
+   pages: **captions one line at a time, NO per-word highlight.** `Captions.tsx` shows
    the active sentence (long ones split at a comma, via `plan.ts`). Every
    lesson ships two variants: the normal one (captions) and a `...Dub` one
    (`captions={false}`). Caption timing is snapped to the voice's real pauses
@@ -92,6 +93,7 @@ lesson; use `renderBlock` for a custom scene.
   Point Lesson, P Poka Yoke, Q QRQC, R Root Cause Analysis, S Skill Training Matrix,
   T TAKT Time, U Uniform Production, V VSM, W Why-Why, X X-Matrix, Y Yamazumi,
   Z Zero Defects): name each lesson by its letter's term.
+- `PokaYokeFull` (id `pkfilm`): Poka Yoke as a living film, the standard for the next ones; own entry file, not in `Root.tsx`
 - `StarterFilm` (id `st`): 2-minute film lesson to copy (`docs/FILM_LESSON_GUIDE.md`)
 - `StarterLive` (id `stlive`): the same 2 minutes as a living film, with its own entry file, not in `Root.tsx` (`docs/FILM_REMAKE_GUIDE.md`)
 - `EightWastes` / `EightWastesDub`: short hand-built lesson

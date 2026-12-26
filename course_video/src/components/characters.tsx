@@ -8,7 +8,7 @@ import { theme } from "../theme";
 // animatable. Parametric: gender, hair, outfit, PPE, pose, expression.
 // ---------------------------------------------------------------------------
 
-export type Pose = "pointing" | "crossed" | "resting" | "carrying" | "reaching";
+export type Pose = "pointing" | "crossed" | "resting" | "carrying" | "reaching" | "none"; // none: the scene draws its own moving arms
 export type Expr = "smile" | "neutral" | "tired" | "concerned" | "surprised";
 export type PPE = {
   glasses?: boolean; // safety glasses
@@ -79,6 +79,8 @@ const Arms: React.FC<{ pose: Pose; sleeve: string; stroke: string }> = ({ pose, 
   const arm = (d: string) => <path d={d} fill="none" stroke={sleeve} strokeWidth={sw} strokeLinecap="round" />;
   const hand = (x: number, y: number) => <circle cx={x} cy={y} r={9} fill={SKIN} />;
   switch (pose) {
+    case "none":
+      return null;
     case "pointing":
       return (<g>
         {arm("M 42 6 q 34 6 40 -34")}{hand(82, -30)}

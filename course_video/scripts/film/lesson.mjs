@@ -1,5 +1,5 @@
 // Loads a film lesson for the other scripts: its film.json, timeline, spoken words and the cues used in its scenes.
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { planLesson, toLines } from "../../src/lessons/plan.ts";
 export { toLines };
@@ -9,7 +9,7 @@ const norm = (s) => s.toLowerCase().replace(/[^a-z0-9']/g, "");
 
 export const load = (id) => {
   if (!id) { console.error("give the lesson id, e.g. st"); process.exit(1); }
-  const dir = `src/lessons/${id}`, cfg = json(`${dir}/film.json`);
+  const dir = `src/lessons/${id}`, cfg = existsSync(join(ROOT, dir, "film.json")) ? json(`${dir}/film.json`) : { id };   // an A-Z lesson has none
   // a remake ("data": "pk" in film.json) has new pictures, but the texts, voice and timing of an older lesson
   const from = cfg.data ?? id, data = `src/lessons/${from}`;
   const pages = json(`${data}/content.json`).pages, words = json(`src/captions/${from}/words.json`);

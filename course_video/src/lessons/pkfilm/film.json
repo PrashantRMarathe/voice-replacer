@@ -1,0 +1,10 @@
+{
+  "id": "pkfilm",
+  "data": "pk",
+  "audio": "pk_film",
+  "entry": "src/lessons/pkfilm/full.tsx",
+  "comp": "PokaYokeFull",
+  "module": "poka_yoke",
+  "names": "Poka Yoke, Meera, NVR, FMEA, SMT",
+  "dip": true
+}
