@@ -1,5 +1,7 @@
 # ✅ New Lesson Checklist
 
+> For the A–Z page style. **New videos use the film style: [FILM_LESSON_GUIDE.md](FILM_LESSON_GUIDE.md).**
+
 Quick checklist for one new page lesson. Full detail in `PLAYBOOK.md` §4.
 
 - [ ] `narration/<name>.py`: copy `zero_defects.py`; set `ID`/`NAME`; write

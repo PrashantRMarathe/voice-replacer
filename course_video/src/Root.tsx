@@ -4,6 +4,7 @@ import { EightWastes, EIGHT_WASTES_DURATION } from "./lessons/EightWastes";
 import { FullEightWastes, FULL_DURATION } from "./lessons/full/FullEightWastes";
 import { CharacterSample, CHARACTER_SAMPLE_DURATION } from "./lessons/CharacterSample";
 import { ZeroDefects, ZERO_DEFECTS_DURATION } from "./lessons/zd/ZeroDefects";
+import { StarterFilm, STARTER_FILM_DURATION } from "./lessons/st/StarterFilm";
 import { Yamazumi, YAMAZUMI_DURATION } from "./lessons/yz/Yamazumi";
 import { XMatrix, X_MATRIX_DURATION } from "./lessons/xm/XMatrix";
 import { UniformProduction, UNIFORM_PRODUCTION_DURATION } from "./lessons/up/UniformProduction";
@@ -523,6 +524,7 @@ export const RemotionRoot: React.FC = () => {
         height={height}
         defaultProps={{ captions: false }}
       />
+      <Composition id="StarterFilm" component={StarterFilm} durationInFrames={STARTER_FILM_DURATION} fps={fps} width={width} height={height} />
     </>
   );
 };

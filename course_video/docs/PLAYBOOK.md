@@ -1,5 +1,8 @@
 # 📘 Course Video PLAYBOOK
 
+> This is the guide for the A–Z page lessons, and for style and voice in general. **New videos are film lessons:
+> start with [FILM_LESSON_GUIDE.md](FILM_LESSON_GUIDE.md).**
+
 Everything needed to produce a new animated lesson for the **Factory Flow IQ**
 Lean Manufacturing course, in the same style as Zero Defects and Yamazumi. A
 new chat/session should read this top to bottom before building.

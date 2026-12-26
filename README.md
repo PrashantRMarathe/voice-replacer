@@ -6,6 +6,9 @@ transcript for 100% accuracy, then regenerate the speech in a cloned voice
 (Coqui XTTS v2) and merge it back over the original video — all through a local
 Gradio web UI.
 
+> **Lesson videos:** the animated Factory Flow IQ lessons live in [`course_video/`](course_video/). How to make a
+> new one, step by step: [the film lesson guide](course_video/docs/FILM_LESSON_GUIDE.md).
+
 ```
 Upload MP4  ->  Transcribe (Whisper)  ->  Edit transcript  ->
 Generate cloned voice (XTTS v2)  ->  Merge with video  ->  Download MP4

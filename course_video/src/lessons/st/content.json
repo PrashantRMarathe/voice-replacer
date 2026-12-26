@@ -1,0 +1,38 @@
+{
+  "pages": [
+    {
+      "key": "p01",
+      "num": 1,
+      "title": "The Chair That Wobbled",
+      "example": "The chair warned everyone for nine days.",
+      "bullets": [
+        "A guest feels it, says nothing",
+        "A waiter hides the chair",
+        "Day 9: the leg gives way"
+      ],
+      "at": [
+        7.218,
+        12.417,
+        16.313
+      ],
+      "exampleAt": 25.17
+    },
+    {
+      "key": "p02",
+      "num": 2,
+      "title": "Three Small Steps",
+      "example": "Rubber feet: 40 rupees a chair",
+      "bullets": [
+        "See it",
+        "Say it",
+        "Fix the cause"
+      ],
+      "at": [
+        6.712,
+        7.67,
+        8.694
+      ],
+      "exampleAt": 21.167
+    }
+  ]
+}

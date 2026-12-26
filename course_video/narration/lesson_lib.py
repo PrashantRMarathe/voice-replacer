@@ -33,7 +33,7 @@ RATE = "-6%"
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
-DEFAULT_CLONES = Path(r"C:/Users/PrashantMarathe-AIL/Downloads/clones/clones")
+DEFAULT_CLONES = Path.home() / "Downloads/clones/clones"
 # Every imported clip is set to this loudness (gain only, no EQ/compression),
 # matching the user's reference clip reference_30s.mp3 (-29.2 LUFS), which
 # produced the good Oct 19 voice. Keeps every lesson at the same level whatever Colab outputs.

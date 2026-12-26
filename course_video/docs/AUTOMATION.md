@@ -44,7 +44,7 @@ Watch on PC or phone  ←     status.txt (progress)
 1. Tell Claude the lesson topics (or give the PPT). Claude writes the scripts,
    checks them, and puts the clone files in `input/`.
 2. Open the clone notebook in Colab:
-   **https://colab.research.google.com/github/PrashantRMarathe/voice-replacer/blob/add-course-video/colab_clone_drive.ipynb**
+   **https://colab.research.google.com/github/PrashantRMarathe/voice-replacer/blob/main/colab_clone_drive.ipynb**
 3. **Runtime → Change runtime type → T4 GPU → Save**, then **Runtime → Run all**.
    Click **Allow** when Colab asks for Google Drive.
 4. Wait. Colab clones every lesson in `input/` (~15–25 min each). The watcher

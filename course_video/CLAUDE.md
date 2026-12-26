@@ -5,6 +5,11 @@ lesson videos for a paid Lean Manufacturing course. Read `docs/PLAYBOOK.md` for
 the full guide before making a new lesson. Also: `docs/VOICE.md` (voice
 standard and checks) and `docs/AUTOMATION.md` (the Google Drive pipeline).
 
+**New videos follow `docs/FILM_LESSON_GUIDE.md`** (the owner's favourite, Dec 2026: full-screen drawn scenes timed
+to the spoken words, like The Concorde Lesson). Tools: `scripts/film/`, `narration/film.py`; copy the starter
+lesson `st` (`src/lessons/st/`, `narration/film_starter.py`). The rules below still hold, except: film lessons draw
+no subtitles, have no `...Dub` twin, and don't go through `watch_drive.py`.
+
 ## What this is
 Code-driven animated explainer videos: dark navy + teal style, the user's
 cloned narration voice (voice only), sentence captions synced to the voice's
@@ -85,6 +90,7 @@ lesson; use `renderBlock` for a custom scene.
   Point Lesson, P Poka Yoke, Q QRQC, R Root Cause Analysis, S Skill Training Matrix,
   T TAKT Time, U Uniform Production, V VSM, W Why-Why, X X-Matrix, Y Yamazumi,
   Z Zero Defects): name each lesson by its letter's term.
+- `StarterFilm` (id `st`): 2-minute film lesson to copy (`docs/FILM_LESSON_GUIDE.md`)
 - `EightWastes` / `EightWastesDub`: short hand-built lesson
 - `FullEightWastes`: full ~9-min 8 Wastes lesson
 - `CharacterSample`: character demo

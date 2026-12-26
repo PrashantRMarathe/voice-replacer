@@ -1,0 +1,19 @@
+{
+  "quizzes": [
+    {
+      "key": "quiz1",
+      "num": 1,
+      "after": "p02",
+      "question": "You notice a small wobble in a chair. What's the best first move?",
+      "options": [
+        "Choose another chair",
+        "Tag it and tell the team",
+        "Put it in the corner",
+        "Wait until it breaks"
+      ],
+      "correct": 1,
+      "explanation": "A problem nobody hears about can only grow.",
+      "think": 6
+    }
+  ]
+}

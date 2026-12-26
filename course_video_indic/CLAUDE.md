@@ -6,6 +6,10 @@ user's request: never edit the English project, its Drive folder `FFIQ_voice/`
 (except reading `voice_reference_A.wav`), its watcher or its notebooks from here.**
 Another chat keeps changing the English project; this project only READS it.
 
+**Film lessons (Concorde style, Dec 2026) use `tools/film_dub.py`** for every language, with the rules in
+`docs/FILM_DUB_RULES.md` and section 12 of `../course_video/docs/FILM_LESSON_GUIDE.md`. The rest of this
+file is about the A-Z lessons and Basic Lean.
+
 ## Staying in step with the English design
 `python tools/sync_from_english.py` copies the English shared code and assets
 (components, scenes, shared PageLesson/polish, plan.ts, theme, fonts, check/srt,
@@ -317,7 +321,7 @@ See `docs/WORKPLAN.md`: PC edits/voices/commits and renders; the laptop only ren
 Exceptions: all Telugu work is done (and committed) on the laptop since 2 Nov 2026, and the
 laptop renders the dub videos. Laptop Telugu audio is copied to Drive `FFIQ_sync/audio/<id>_te/`.
 On the laptop, give `tools/run_awake.py` Git Bash's full path
-(`C:/Users/PrashantMarathe-AIL/AppData/Local/Programs/Git/usr/bin/bash.exe`): plain `bash` is WSL.
+(`<your user folder>/AppData/Local/Programs/Git/usr/bin/bash.exe`): plain `bash` is WSL.
 `tools/jobs.ps1` (queue), `tools/worker.ps1` (render + `tools/validate_video.py` + copy to final),
 `tools/pc_publish.ps1` (audio -> Drive `FFIQ_sync`). Every video is validated before `final/`.
 
