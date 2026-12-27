@@ -33,13 +33,19 @@ export type Look = {
   glasses?: "safety" | "round"; beard?: "moustache" | "beard"; glove?: boolean; ear?: boolean; build?: number; female?: boolean; seed: number; open?: boolean;
 };
 // skin and hair are the only tones outside theme.ts (like components/characters.tsx)
-export const CAST: Record<"meera" | "arif" | "noor" | "asha" | "ravi" | "divya", Look> = {
+export const CAST: Record<"meera" | "arif" | "noor" | "asha" | "ravi" | "divya" | "host" | "director" | "cook" | "cook2" | "cook3", Look> = {
   meera: { skin: "#e8b98f", hair: "#2a1c16", head: "cap", wear: mix(C.accent2, C.panelBorder, 0.35), coat: F.coat, shirt: C.accent2, glasses: "safety", glove: true, ear: true, female: true, seed: 3 },
   noor: { skin: "#d9a679", hair: "#2a1c16", head: "scarf", wear: mix(C.accent, C.bg, 0.3), coat: F.coat, shirt: mix(C.accent, C.bg, 0.3), glove: true, female: true, seed: 11, build: 0.97 },
   arif: { skin: "#a86f47", hair: "#1c1512", head: "cap", wear: mix(C.textDim, C.panelBorder, 0.45), coat: F.coat, shirt: K.dark, beard: "beard", glove: true, seed: 23, build: 1.14 },
   asha: { skin: "#c08a5e", hair: "#b9bfca", head: "bun", wear: "#b9bfca", coat: mix(C.accent, C.bg, 0.12), shirt: C.text, glasses: "round", ear: true, female: true, seed: 37, open: true },
   ravi: { skin: "#8d5a3a", hair: "#15100e", head: "short", wear: "#15100e", coat: mix(C.accent2, C.bg, 0.5), shirt: C.text, beard: "moustache", seed: 51, build: 1.08, open: true },
   divya: { skin: "#e8b98f", hair: "#241a2b", head: "pony", wear: "#241a2b", coat: C.accent2, shirt: C.text, ear: true, female: true, seed: 71, open: true },
+  // not in the factory: a host, a director, three cooks
+  host: { skin: "#e8b98f", hair: "#2a1c16", head: "bun", wear: "#2a1c16", coat: mix(C.accent, C.bg, 0.42), shirt: C.text, ear: true, female: true, seed: 3, open: true },
+  director: { skin: "#c08a5e", hair: "#8a909c", head: "short", wear: "#8a909c", coat: mix(C.panelBorder, C.accent2, 0.18), shirt: C.text, beard: "moustache", seed: 61, build: 1.12, open: true },
+  cook: { skin: "#a86f47", hair: "#1c1512", head: "short", wear: "#1c1512", coat: F.coat, shirt: C.danger, beard: "moustache", seed: 27, build: 1.1 },
+  cook2: { skin: "#d9a679", hair: "#2a1c16", head: "pony", wear: "#2a1c16", coat: F.coat, shirt: C.good, ear: true, female: true, seed: 45 },
+  cook3: { skin: "#e8b98f", hair: "#5b3a22", head: "short", wear: "#5b3a22", coat: F.coat, shirt: C.accent2, beard: "beard", seed: 13, build: 1.06 },
 };
 const shade = (c: string, t = 0.28) => mix(c, "#5a2f2a", t);
 
@@ -132,7 +138,7 @@ export const Person: React.FC<PersonP & Omit<HeadP, "look" | "back"> & { o?: num
       {/* shirt, collar, buttons */}
       <path d={look.open ? "M -12 -25 Q 0 -13 12 -25 L 5 34 L 0 44 L -5 34 Z" : "M -12 -25 Q 0 -13 12 -25 L 0 0 Z"} fill={look.shirt} stroke={INK} strokeWidth={1.8} strokeLinejoin="round" />
       <path d={look.open ? "M -13 -25 L -20 -4 L -5 36 M 13 -25 L 20 -4 L 5 36" : "M -13 -25 L -17 -6 L 0 2 L 17 -6 L 13 -25"} fill={look.open ? "none" : look.coat} stroke={mix(lo, INK, 0.35)} strokeWidth={2} strokeLinejoin="round" />
-      <path d={`M 0 ${look.open ? 44 : 2} V ${hem - 2}`} stroke={mix(lo, INK, 0.25)} strokeWidth={2} />{[24, 50, 76].map((y) => <circle key={y} cx={5} cy={look.open ? y + 28 : y} r={2.2} fill={mix(lo, INK, 0.3)} />)}
+      <path d={`M 0 ${look.open ? 44 : 2} V ${hem - 2}`} stroke={mix(lo, INK, 0.25)} strokeWidth={2} />{[24, 50, 76].filter((y) => (look.open ? y + 28 : y) < hem - 6).map((y) => <circle key={y} cx={5} cy={look.open ? y + 28 : y} r={2.2} fill={mix(lo, INK, 0.3)} />)}
       <path d={`M ${w - 6} 0 Q ${w - 2} 40 ${w - 8} ${hem - 2}`} fill="none" stroke={INK} strokeWidth={12} opacity={0.07} />
       {/* pocket and badge */}
       <rect x={-31} y={24} width={19} height={24} rx={3} fill={C.text} stroke={INK} strokeWidth={1.4} /><rect x={-28} y={28} width={7} height={8} rx={1.5} fill={shade(look.skin, 0.1)} /><path d="M -19 30 h 4.5 M -19 34 h 4.5 M -28 41 h 13" stroke={C.textDim} strokeWidth={1.8} /><rect x={-31} y={20} width={19} height={6} rx={2} fill={C.accent} />
@@ -142,7 +148,8 @@ export const Person: React.FC<PersonP & Omit<HeadP, "look" | "back"> & { o?: num
 };
 
 // ---------- arms ----------
-export type HandPose = "open" | "grip" | "point" | "flat";
+// ease = a relaxed hand; hold = fingers under a tray or plate, the thumb on top of it
+export type HandPose = "open" | "grip" | "point" | "flat" | "ease" | "hold";
 export const ik = (S: P2, T: P2, l1: number, l2: number, bend: number, side = 0): P2 => {
   const dx = T[0] - S[0], dy = T[1] - S[1], d0 = Math.max(4, Math.hypot(dx, dy)), k = Math.max(1, d0 / ((l1 + l2) * 0.985)), a = l1 * k, b = l2 * k, d = Math.max(d0, Math.abs(a - b) + 1);
   const m = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - m * m));
@@ -179,7 +186,8 @@ export const PArm: React.FC<PersonP & { side: 1 | -1; to: P2; pose?: HandPose; b
       {only !== "hand" && <><path d={d} stroke={INK} strokeWidth={26} /><path d={d} stroke={look.coat} strokeWidth={20.8} /><path d={d} stroke={lo} strokeWidth={6} opacity={0.6} transform={`translate(${side * 4} 5)`} />
       <path d={`M ${E[0] - 5} ${E[1] - 3} q 5 5 10 1`} stroke={mix(lo, INK, 0.2)} strokeWidth={2} opacity={0.7} />
       <path d={`M ${q(0.8).join(" ")} L ${q(0.86).join(" ")}`} stroke={INK} strokeWidth={26} strokeLinecap="butt" /><path d={`M ${q(0.76).join(" ")} L ${q(0.84).join(" ")}`} stroke={mix(look.coat, C.text, 0.2)} strokeWidth={22} strokeLinecap="butt" /></>}
-      {only !== "arm" && <Hand x={T[0]} y={T[1]} a={ha ?? a} pose={pose} side={side} c={look.glove ? F.glove : look.skin} />}
+      {only !== "arm" && (pose === "ease" || pose === "hold") && <EaseHand x={T[0]} y={T[1]} a={ha ?? a} flip={-side as 1 | -1} c={look.glove ? F.glove : look.skin} />}
+      {only !== "arm" && pose !== "ease" && pose !== "hold" && <Hand x={T[0]} y={T[1]} a={ha ?? a} pose={pose} side={side} c={look.glove ? F.glove : look.skin} />}
     </g>
   );
 };
@@ -201,6 +209,56 @@ export const Walker: React.FC<{ x: number; y: number; k: number; look: Look; dir
       <Person {...P} hem={104} mood={mood} turn={turn ?? dir * 0.75} gaze={gaze ?? [dir * 0.5, 0]} />
       {carry}
       <PArm {...P} side={dir} to={wave > 0 ? [dir * lerp(40, 88, wave), lerp(84, -44, wave) + Math.sin(f / 3) * 3 * wave] : [dir * 34 - sw * 1.1, 84]} pose={wave > 0.4 ? "open" : "grip"} />
+    </g>
+  );
+};
+
+// ---------- natural limbs: Folk and Act have them (owner, 27 Dec 2026: no bent knees, no fists, no elbows like cup handles) ----------
+// Straight legs when standing, arms that hang down, relaxed hands, real shoes. Body units, inside a Folk-like group.
+// where a hand rests: beside the body, or on the lap when somebody sits
+export const REST = (s: 1 | -1, sw = 0, sit = 0, dir: 1 | -1 = 1): P2 => [lerp(s * 49 + sw, dir * 26 + s * 17, sit), lerp(90 - Math.abs(sw) * 0.12, 84, sit)];
+export const NLeg: React.FC<{ s: 1 | -1; ph: number; dir: 1 | -1; step: number; G: number; c: string; sit?: number; toe?: 1 | -1 }> = ({ s, ph, dir, step, G, c, sit = 0, toe }) => {
+  const q = ph + (s === 1 ? 0 : Math.PI), up = Math.max(0, -Math.sin(q)) * step, T: P2 = [Math.cos(q) * 30 * dir * step + s * 12 * (1 - step) + dir * 52 * sit, G - 9 - up * 15];
+  const H: P2 = [s * 9, 94], len = lerp(54.6, 57.5, Math.max(step, sit)), Kn = ik(H, T, len, len, -dir as 1 | -1), m = (a: P2, b: P2, t: number): P2 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+  const d = `M ${H.join(" ")} L ${m(H, Kn, 0.72).join(" ")} Q ${Kn.join(" ")} ${m(Kn, T, 0.28).join(" ")} L ${T[0]} ${T[1] - 5}`, shoe = mix(INK, "#8a5a3c", 0.55);
+  return (
+    <g strokeLinecap="round" strokeLinejoin="round">
+      <g transform={`translate(${T[0]} ${T[1]}) rotate(${dir * up * 24}) scale(${toe ?? dir} 1)`}><path d="M -9 -7 C -10 2 -10 7 -9 9 H 21 C 23 3 17 -1 10 -3 L 6 -8 Z" fill={shoe} stroke={INK} strokeWidth={2.4} /><path d="M -9 8 H 21" stroke={INK} strokeWidth={3} /><path d="M 5 -4 L 9 1" stroke={mix(shoe, C.text, 0.4)} strokeWidth={1.8} /></g>
+      <path d={d} fill="none" stroke={INK} strokeWidth={24} strokeLinecap="butt" /><path d={d} fill="none" stroke={c} strokeWidth={19} strokeLinecap="butt" />
+    </g>
+  );
+};
+// a hand at ease: fingers together, a little curled; it points along +x, the thumb is on the -y side
+export const EaseHand: React.FC<{ x: number; y: number; a: number; flip?: 1 | -1; c: string; thumb?: "only" | "none" }> = ({ x, y, a, flip = 1, c, thumb }) => {
+  const lo = mix(c, INK, 0.35), T = "M 1 -5 Q 8 -10.5 14 -8";
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${a}) scale(1 ${flip})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {thumb !== "only" && <><path d="M -7 -5.5 C 0 -8.5 7 -8.5 12 -7 C 19 -6 25 -3.5 25.5 0 C 25.5 4 18 7.5 10 8 C 3 8.5 -3 7.5 -7 5.5 Z" fill={c} stroke={INK} strokeWidth={2.4} /><path d="M 14 -2.6 L 23 -0.8 M 13.5 1.4 L 22 2.6 M 12.5 5 L 18 5.2" stroke={lo} strokeWidth={1.3} /></>}
+      {thumb !== "none" && <><path d={T} stroke={INK} strokeWidth={8.4} /><path d={T} stroke={c} strokeWidth={5} />{thumb !== "only" && <path d="M -4 -3 L 3 -4" stroke={c} strokeWidth={4} />}</>}
+    </g>
+  );
+};
+export const NArm: React.FC<{ look: Look; side: 1 | -1; to: P2; pose?: HandPose; ha?: number; lean?: number; part?: "thumb"; shaded?: boolean }> = ({ look, side, to: aim, pose = "ease", ha, lean = 0, part, shaded }) => {
+  // the hand stays on its target while the body breathes and leans; a resting arm moves along with the body
+  const f = useCurrentFrame(), r = pose === "ease" ? 0 : (lean * Math.PI) / 180, ay = aim[1] - breath(f, look.seed) * 1.6 - 110, to: P2 = [aim[0] * Math.cos(r) + ay * Math.sin(r), -aim[0] * Math.sin(r) + ay * Math.cos(r) + 110];
+  const b = look.build ?? 1, w = 41 * b, S: P2 = [side * (w - 9), 3], d = Math.hypot(to[0] - S[0], to[1] - S[1]);
+  // a hand low in front of the body: the arm points a little at the viewer, so it looks shorter instead of pushing the elbow out
+  const high = cl((62 - to[1]) / 44), L = lerp(Math.min(98, d * 1.05), 94, high * high * (3 - 2 * high)), E = ik(S, to, L * 0.51, L * 0.49, 1, side);
+  const m = (p: P2, q: P2, t: number): P2 => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)], len = Math.hypot(E[0] - S[0], E[1] - S[1]) || 1, u: P2 = [(E[0] - S[0]) / len, (E[1] - S[1]) / len], n: P2 = [u[1] * side, -u[0] * side];
+  const ang = (Math.atan2(to[1] - E[1], to[0] - E[0]) * 180) / Math.PI, a = ha ?? ang, skin = look.glove ? F.glove : look.skin, lo = mix(look.coat, C.panelBorder, 0.32), at = (t: number, off: number): P2 => [S[0] + u[0] * t + n[0] * off, S[1] + u[1] * t + n[1] * off];
+  const cuff = m(E, to, 0.8), arm = (p: P2) => `M ${p.join(" ")} L ${m(S, E, 0.74).join(" ")} Q ${E.join(" ")} ${m(E, to, 0.26).join(" ")} L ${cuff.join(" ")}`, flip = (-side) as 1 | -1;
+  const T = root({ x: 0, y: 0, k: 1, look, lean }, f);
+  if (part === "thumb") return <g transform={T}><EaseHand x={to[0]} y={to[1]} a={a} flip={flip} c={skin} thumb="only" /></g>;
+  const coat = !shaded ? look.coat : side < 0 ? mix(look.coat, C.text, 0.09) : mix(look.coat, C.panelBorder, 0.17);   // Person has a shaded coat: the sleeve takes the colour of its side
+  const o1 = at(Math.min(20, len * 0.5), 10.6), top = `M ${side * (w - 14)} -19.3 Q ${side * (w + 4)} -13 ${at(8, 10.6).join(" ")}`;   // the shoulder: one line from the collar into the sleeve
+  return (
+    <g transform={T} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={`M ${m(E, to, 0.7).join(" ")} L ${to.join(" ")}`} stroke={INK} strokeWidth={14.5} /><path d={`M ${m(E, to, 0.7).join(" ")} L ${to.join(" ")}`} stroke={skin} strokeWidth={9.8} />
+      {pose === "ease" || pose === "hold" ? <EaseHand x={to[0]} y={to[1]} a={a} flip={flip} c={skin} thumb={pose === "hold" ? "none" : undefined} /> : <Hand x={to[0]} y={to[1]} a={a} pose={pose} side={side} c={skin} s={0.9} />}
+      <path d={arm(at(Math.min(20, len * 0.5), 0))} stroke={INK} strokeWidth={23.6} strokeLinecap="butt" />
+      <path d={arm(S)} stroke={coat} strokeWidth={18.6} /><path d={`M ${cuff.join(" ")} L ${m(E, to, 0.835).join(" ")}`} stroke={INK} strokeWidth={21} strokeLinecap="butt" />
+      <path d={`${top} L ${S.join(" ")} Z`} fill={coat} /><path d={`${top} L ${o1.join(" ")}`} stroke={INK} strokeWidth={2.8} />
+      <path d={`M ${m(E, to, 0.68).join(" ")} L ${m(E, to, 0.7).join(" ")}`} stroke={lo} strokeWidth={17} strokeLinecap="butt" />
     </g>
   );
 };

@@ -10,7 +10,7 @@ to the spoken words, like The Concorde Lesson). Tools: `scripts/film/`, `narrati
 lesson `st` (`src/lessons/st/`, `narration/film_starter.py`). The rules below still hold, except: film lessons draw
 no subtitles, have no `...Dub` twin, and don't go through `watch_drive.py`.
 **Pictures, and remakes of older lessons with their own voice: `docs/FILM_REMAKE_GUIDE.md`** (living people, one moving camera,
-hardly any text, like the Poka Yoke film). Drawing kit `src/lessons/filmkit/`; copy the example `src/lessons/stlive/`.
+hardly any text, like the Poka Yoke film). People always come from the kit: natural hands and legs, no bent knees, no fists (owner, Dec 2026). Drawing kit `src/lessons/filmkit/`; copy the example `src/lessons/stlive/`.
 
 ## What this is
 Code-driven animated explainer videos: dark navy + teal style, the user's

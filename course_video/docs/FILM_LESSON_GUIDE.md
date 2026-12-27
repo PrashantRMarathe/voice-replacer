@@ -229,7 +229,9 @@ const S01: React.FC<ScP> = ({ at, ex, c }) => {
 6. Text on the picture: a few words, size 28 or more, at least 60 pixels from every edge.
 7. A big idea gets the whole screen: `wide` pages, about one in ten.
 8. The same object looks the same everywhere. The strip, the pump and Leela return in every part.
-9. People are calm and respectful. No cartoon faces in a serious moment.
+9. Hands and legs look natural: straight legs when standing, relaxed open hands, elbows close to the body. Take people from
+   `filmkit/` (`FILM_REMAKE_GUIDE.md`, "Hands, arms and legs") and check them in a close-up.
+10. People are calm and respectful. No cartoon faces in a serious moment.
 
 ### Look at it, don't guess
 

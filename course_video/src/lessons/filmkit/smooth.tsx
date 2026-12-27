@@ -1,6 +1,7 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { Act, Folk, HT } from "./kit";
+import { REST } from "./people";
 
 // A scene says where a hand is on each frame. When it changes its mind (hand on the table -> hands up)
 // the position would jump in one frame. `smooth` looks a few frames back and ahead in the same scene,
@@ -17,7 +18,7 @@ const isEl = (n: any): n is E => React.isValidElement(n);
 
 const read = (e: E): Q => {
   const p = e.props, act = e.type === Act, k = p.k ?? (act ? 1.7 : 1.45), y = p.y ?? (act ? 618 : 930), step = p.step ?? 0, d = p.dir ?? 1;
-  const rest = (s: 1 | -1): [number, number, HT[2], number] => act ? [p.x + s * 64 * k, y + 64 * k, "flat", s < 0 ? 165 : 12] : (() => { const sw = Math.cos((p.x * d) / (k * 30)) * 22 * step, b = y - (212 + ((p.seat ?? 100) / k + 100 - 212) * (p.sit ?? 0)) * k; return [p.x + k * (s * 38 + (s === d ? -sw : sw) * 1.1), b + 84 * k, "grip", 90]; })();
+  const rest = (s: 1 | -1): [number, number, HT[2], number] => act ? [p.x + s * 64 * k, y + 64 * k, "flat", s < 0 ? 165 : 12] : (() => { const sw = Math.cos((p.x * d) / (k * 30)) * 22 * step, b = y - (212 + ((p.seat ?? 100) / k + 100 - 212) * (p.sit ?? 0)) * k; const r = REST(s, s === d ? -sw : sw, p.sit ?? 0, d); return [p.x + k * r[0], b + r[1] * k, "ease", 90]; })();
   const h = (s: 1 | -1): [number, number, HT[2], number] => { const t = s < 0 ? p.L : p.R, r = rest(s); return t ? [t[0], t[1], t[2] ?? (act ? "flat" : "grip"), t[3] ?? r[3]] : r; };
   return { x: p.x, hand: { L: h(-1), R: h(1) }, num: [p.turn ?? d * 0.75 * step * (act ? 0 : 1), p.gaze?.[0] ?? 0, p.gaze?.[1] ?? 0, p.nod ?? 0, p.tilt ?? 0], p, kind: `${act ? "a" : "f"}${p.who}${p.part ?? ""}` };
 };

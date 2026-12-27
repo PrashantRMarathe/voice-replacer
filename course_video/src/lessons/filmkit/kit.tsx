@@ -9,7 +9,7 @@ import { C, K, mix, Txt } from "../cc/art";
 import { ease as ease0, Film, lerp, ramp, ScP, Sound, Svg, useCue } from "../cc/film";
 import { Belt, F, Glow, Hall, kf, uid, Vignette } from "./art";
 import { Badge, cl, Fore, Ic, lin, pop, sp } from "./parts";
-import { CAST, HandPose, ik, Mood, MOOD, moods, PArm, Person } from "./people";
+import { CAST, HandPose, ik, Mood, MOOD, moods, NArm, NLeg, Person, REST } from "./people";
 
 // Everything the full film lesson shares: one camera, one factory, people who walk, stand
 // and work, and the props they use. World units: belt front edge y = 812, workers behind it.
@@ -73,23 +73,21 @@ type Face = { mood?: Mood; turn?: number; gaze?: P2; nod?: number; tilt?: number
 export const Act: React.FC<Face & { who: Who; x: number; y?: number; k?: number; part: "body" | "arms"; L?: HT; R?: HT; o?: number }> = ({ who, x, y = WY, k = WK, part, L, R, mood = MOOD.calm, turn, gaze, nod, tilt, lean = 0, o = 1 }) => {
   const p = { x, y, k, look: CAST[who], lean }, l = L ?? [x - 64 * k, y + 64 * k, "flat", 165], r = R ?? [x + 64 * k, y + 64 * k, "flat", 12];
   return part === "body" ? <Person {...p} mood={mood} turn={turn} gaze={gaze} nod={nod} tilt={tilt} o={o} />
-    : <><PArm {...p} side={-1} to={[l[0], l[1]]} pose={l[2]} ha={l[3]} o={o} /><PArm {...p} side={1} to={[r[0], r[1]]} pose={r[2]} ha={r[3]} o={o} /></>;
+    : <g transform={`translate(${x} ${y}) scale(${k})`} opacity={o}>{([[-1, l], [1, r]] as const).map(([s, t]) => <NArm key={s} shaded look={CAST[who]} lean={lean} side={s} to={[(t[0] - x) / k, (t[1] - y) / k]} pose={t[2] ?? "flat"} ha={t[3]} />)}</g>;
 };
 // whole person on the floor, (x, y) = the feet; walks when x changes (see `go`). sit 0 -> 1 = sits down, seat = height of the chair (0 = on the floor)
 export const Folk: React.FC<Face & { who: Who; x: number; y?: number; k?: number; dir?: 1 | -1; step?: number; L?: HT; R?: HT; o?: number; sit?: number; seat?: number; carry?: React.ReactNode }> = ({ who, x, y = 930, k = 1.45, dir = 1, step = 0, sit = 0, seat = 100, L, R, mood = MOOD.calm, turn, gaze, nod, tilt, lean = 0, o = 1, carry }) => {
   const look = CAST[who], ph = (x * dir) / (k * 30), G = lerp(212, seat / k + 100, sit), body = y - G * k - Math.abs(Math.sin(ph)) * 3 * k * step, sw = Math.cos(ph) * 22 * step, P = { x: 0, y: 0, k: 1, look, lean };
-  const leg = (s: 1 | -1) => {
-    const q = ph + (s === 1 ? 0 : Math.PI), T: P2 = [Math.cos(q) * 30 * dir * step + s * 13 * (1 - step) + dir * 52 * sit, G - 8 - Math.max(0, -Math.sin(q)) * 15 * step], Kn = ik([s * 8, 96], T, 57, 57, -dir as 1 | -1), d = `M ${s * 8} 96 L ${Kn.join(" ")} L ${T.join(" ")}`;
-    return <g key={s} fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={d} stroke={INK} strokeWidth={24} /><path d={d} stroke={s === 1 ? K.dark : mix(K.dark, C.bg, 0.4)} strokeWidth={19} /><path d={`M ${T[0] - 6 * (step > 0.2 ? dir : s)} ${T[1] + 5} h ${17 * (step > 0.2 ? dir : s)}`} stroke={INK} strokeWidth={15} /></g>;
-  };
-  const arm = (s: 1 | -1) => { const t = s === -1 ? L : R, r: P2 = [s * 38 + (s === dir ? -sw : sw) * 1.1, 84]; return t ? <PArm {...P} side={s} to={[(t[0] - x) / k, (t[1] - body) / k]} pose={t[2] ?? "grip"} ha={t[3]} /> : <PArm {...P} side={s} to={r} pose="grip" ha={90} />; };
+  const leg = (s: 1 | -1) => <NLeg key={s} s={s} ph={ph} dir={dir} step={step} G={G} sit={sit} toe={step > 0.2 || sit > 0.5 ? dir : s} c={mix(K.dark, C.textDim, s === 1 ? 0.2 : 0.1)} />;
+  const arm = (s: 1 | -1, part?: "thumb") => { const t = s === -1 ? L : R; return <NArm shaded look={look} lean={lean} side={s} part={part} to={t ? [(t[0] - x) / k, (t[1] - body) / k] : REST(s, s === dir ? -sw : sw, sit, dir)} pose={t ? t[2] ?? "grip" : "ease"} ha={t ? t[3] : sit > 0 ? lerp(90, dir > 0 ? 24 : 156, sit) : undefined} />; };
+  const holds = (s: 1 | -1) => (s === -1 ? L : R)?.[2] === "hold";
   const far = -dir as 1 | -1, farFront = !!(far === -1 ? L : R);
   return (
     <g transform={`translate(${x} ${body}) scale(${k})`} opacity={o}>
       <ellipse cx={0} cy={G + 2} rx={46} ry={7} fill={C.bgGradientBottom} opacity={0.5} />
       {!farFront && arm(far)}{leg(-1)}{leg(1)}
-      <Person {...P} hem={104} mood={mood} turn={turn ?? dir * 0.75 * step} gaze={gaze ?? [dir * 0.5 * step, 0]} nod={nod} tilt={tilt} />
-      {farFront && arm(far)}{carry}{arm(dir)}
+      <Person {...P} hem={99} mood={mood} turn={turn ?? dir * 0.75 * step} gaze={gaze ?? [dir * 0.5 * step, 0]} nod={nod} tilt={tilt} />
+      {farFront && arm(far)}{holds(dir) && arm(dir)}{carry}{!holds(dir) && arm(dir)}{holds(far) && arm(far, "thumb")}{holds(dir) && arm(dir, "thumb")}
     </g>
   );
 };

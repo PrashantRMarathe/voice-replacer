@@ -112,7 +112,7 @@ finished video, takes the one that is really heard there, and puts it at exactly
 
 | File | Gives you |
 |---|---|
-| `people.tsx` | the cast `CAST`, moods, heads that turn, eyes, hands (`open`, `grip`, `point`, `flat`), arms with real elbows |
+| `people.tsx` | the cast `CAST`, moods, heads that turn, eyes, hands (`ease`, `hold`, `open`, `grip`, `point`, `flat`), natural arms and legs (`NArm`, `NLeg`) |
 | `kit.tsx` | **start here:** `camera`, `World`, `Act`, `Folk`, `go`, `Bay`, `Table`, `Mon` (screen), `Stack` (signal lamp), `Beam`, `Gun` (scanner), `Gate`, `Carton`, `Paper`, `Bars`, `Thread`, `Mark` (✓ ✗), `Ask` (?), `Burst`, the page `FilmPg` and the quiz `FilmQuiz` |
 | `parts.tsx` | `Badge`, `Ic`, `pop`, `lin`, `sp`, plug and socket, circuit board, clamp, the factory from outside, `drive` (a screwdriver going from screw to screw) |
 | `art.tsx` | the hall, belt, recorder, screwdriver, coins, sparks, light |
@@ -133,6 +133,27 @@ Sounds: `python narration/make_filmkit_sfx.py` makes `pk_belt`, `pk_whirr`, `pk_
 
 `Folk` is a whole person on the floor. `Act` is a person behind a bench or belt: draw `part="body"` first, then the work,
 then `part="arms"`, so the hands lie on top of the work.
+
+### Hands, arms and legs
+The owner sent a sample back for this (27 December 2026): knees always bent, elbows out like cup handles, fists, shoes like dark blobs.
+Since then the kit draws natural limbs. **Every `Folk` and `Act` has them, you don't switch anything on:**
+
+| | How it looks | You write |
+|---|---|---|
+| Standing | straight legs, arms beside the body, open relaxed hands | nothing: leave `L` and `R` out |
+| Walking | knees and arms swing by themselves | `{...go(...)}` |
+| Sitting | hands on the lap | `sit={1}` |
+| Holding a tray or plate | fingers under it, thumbs on top | `L={[x, y, "hold", -8]} R={[x, y, "hold", 188]} carry={<Tray />}` |
+| Using a tool or a handle | a closed hand | `"grip"` |
+| Explaining, asking | open hands, a little away from the body | `"open"`, y about 610 |
+
+- **Leave a hand alone when it has nothing to do.** A fist in front of the belly looks wrong.
+- `carry` is drawn in body units: (0, 0) is the chest, the belt line is about y = 99. Hands (`L`, `R`) are in world units.
+  For a tray: hands at y = 740 and about 60 left and right of the person, the rim of the tray in `carry` at y = 70, 46 wide to each side.
+- **Own figures** (guests, patients, other clothes): use `NLeg`, `NArm` and `REST` from `people.tsx`. Don't draw limbs again.
+- `Act` (a person behind a bench) has the same arms. Its hands lie flat on the bench unless you say something else.
+- People who come through a door: let them walk in from behind the door post. Half-transparent people look like ghosts.
+- **Look before you send:** full-size close-ups of somebody standing, walking, sitting and holding something. On a small sheet you don't see it.
 
 **Another workplace** (hospital, hotel, office): `World` without `belt`, and your own few things in front of the hall, like the
 lamps, tables and counter of the café in `stlive/part1.tsx`. Coats are the kit's; new clothes go into `CAST`.
@@ -180,6 +201,7 @@ Open `src/lessons/stlive/part1.tsx` next to this. Every scene has the same four 
 | Movements | `node scripts/film/moves.mjs <id>` | crashes; movements that run backwards because two cues are too close. Whole lesson in seconds |
 | No subtitles | look at the lower edge of a few finished pictures | text lines drawn on the video. There must be none |
 | **Look** | `node scripts/film/sheets.mjs <id> p03`, or one moment: `p03@250` | everything a tool can't see |
+| Hands and legs | `node scripts/film/sheets.mjs <id> p03@250`, then zoom in | bent knees, fists, elbows that stick out, a hand that holds nothing |
 | Finished file | `bash scripts/film/render.sh <id> check` | length, black, frozen, flashes, loudness, each voice clip on time. Must say `ALL GOOD` |
 | Jumps | `python scripts/film/jumps.py <id>` | a hand, box or camera that moves in one frame. Look at `out/<id>/qc/*_jumps.jpg`; blinking lamps and counters are fine |
 | Same moments | `python scripts/film/sync.py <id> <old video.mp4>` | must say `SAME MOMENTS`, or the other languages no longer fit |
@@ -197,6 +219,7 @@ Poka Yoke passed with 21,569 frames, −14.0 LUFS, peak −1.5 dB, every page 0.
 | What happened | What we do now |
 |---|---|
 | Text boxes covered faces | people right of x = 830; look at the moment when all boxes are there |
+| The owner didn't like the hands and legs: bent knees, fists, elbows like cup handles | natural limbs in the kit, see "Hands, arms and legs" in section 3 |
 | A big title lay over a sign | start the page with the camera a little lower or to the side |
 | Hands jumped when a person changed what they do | `smooth()` around every scene |
 | Two spoken words were closer together than the movement between them: a plug jumped back | `moves.mjs` |
@@ -261,6 +284,7 @@ Tick a lesson off here and push the guide when the owner has said yes, so that t
 - Name of a remake: the old id + `film` (`a3film`), folder `src/lessons/a3film/`, `comp` for example `A3Film`.
 - Read the old lesson first: `narration/<module>.py`. Its characters, product and numbers must stay the same, because the voice names them.
 - **The best example is the Poka Yoke film**, `src/lessons/pkfilm/`: read `full.tsx`, then `a.tsx`, `b.tsx`, `c.tsx` next to the finished video.
+  Its people are older too (`pkfilm/people.tsx`: bent knees, fists): **always take people from `filmkit/`.**
   It is older than `stlive`: its scenes are called `P01`, `Open2` … and `sheets.mjs` finds no cues there. Copy the *structure* from `stlive`
   and the *ideas* from Poka Yoke. `scenes.tsx` and `PokaYokeFilm.tsx` are the first sample, not the final film.
 - Voice clips: checked on 26 December 2026. all 26 lessons can be restored. 25 of them straight from the owner's Drive.
